@@ -58,7 +58,11 @@ def shard(index: int, count: int) -> None:
                     "error": None,
                     "version": version(reader),
                     "copies_lost": len(copies) - len(kept),
-                    "residues_lost": len(judge(rows, coords).lost),
+                    "other_than_water_lost": [
+                        name
+                        for name in judge(rows, coords).lost
+                        if not name.split("/")[1].startswith(("HOH", "DOD"))
+                    ],
                 }
             plain.unlink()
             sink.write(json.dumps(record) + "\n")
@@ -77,7 +81,10 @@ def report() -> None:
         groups = Counter(r["group"] for r in eligible)
         hit = Counter(r["group"] for r in gone)
         summary[reader] = {
-            "errors": len(eligible) - len(read),
+            "errors": sum(bool(r[reader]["error"]) for r in records),
+            "any_entry_losing_more_than_water": sum(
+                bool(r[reader].get("other_than_water_lost")) for r in records
+            ),
             "every_copy_lost": len(gone),
             "some_copy_lost": len(some),
             "share": len(gone) / len(eligible),

@@ -1,0 +1,27 @@
+{
+ "source": "LigandMPNN 26ec57ac976ade5379920dbd43c7f97a91cf82de",
+ "prody": "2.4.1",
+ "entries": 468,
+ "not_available_as_pdb": [
+  "5L70"
+ ],
+ "ligands": 1832,
+ "entries_losing_a_ligand": [
+  {
+   "id": "1E72",
+   "prody": "2.4.1",
+   "error": null,
+   "ligands": 34,
+   "lost": [
+    {
+     "ligand": "M/SO41513",
+     "atoms": 5,
+     "conformers": "B",
+     "in_tensor": false
+    }
+   ],
+   "protein_residues_lost": 0
+  }
+ ],
+ "entries_losing_a_protein_residue": 0
+}

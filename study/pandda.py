@@ -88,9 +88,10 @@ def report() -> None:
             "every_copy_lost": len(gone),
             "some_copy_lost": len(some),
             "share": len(gone) / len(eligible),
-            "groups_affected": len(hit),
-            "groups": len(groups),
-            "by_group": [[g, n, groups[g]] for g, n in hit.most_common()],
+            "groups_affected": len(set(hit) - {""}),
+            "groups": len(set(groups) - {""}),
+            "by_group": [[g, n, groups[g]] for g, n in hit.most_common() if g],
+            "without_group_id": [hit[""], groups[""]],
             "conformer_labels_of_lost": Counter(
                 "/".join(sorted(set(r["conformers"]))) for r in gone
             ).most_common(8),

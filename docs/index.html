@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Same file, different molecule</title>
-<meta name="description" content="Six Python libraries read the same 1,000 Protein Data Bank entries. Five returned every residue. One can drop the drug.">
+<meta name="description" content="Six Python libraries read the same 1,000 Protein Data Bank entries. Five returned every residue. One can leave out the ligand.">
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#191919;--soft:#666;--rule:#dedede;--fill:#84b9f3;--gone:#ec4647;--link:#1b64be}
@@ -21,8 +21,8 @@ figure{margin:28px 0}
 figcaption{margin-top:10px;max-width:66ch}
 code,pre{font:14px/1.5 ui-monospace,Menlo,monospace}
 pre{border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
-.row{display:grid;grid-template-columns:104px 1fr 76px;gap:10px;align-items:center;font-size:15px;margin:5px 0}
-.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:96px 1fr 88px;gap:10px;align-items:center;font-size:15px;margin:5px 0}
+.row span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .strip{display:block;width:100%;height:22px}
 .strip rect{fill:var(--fill)}.strip rect.gone{fill:var(--gone)}
 .strip rect:hover{stroke:var(--ink);stroke-width:.3}
@@ -39,7 +39,7 @@ button[type=submit]{background:var(--ink);color:var(--bg);border-color:var(--ink
 #answer strong{font-size:19px}
 #answer ul{margin:8px 0 0;padding-left:20px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+table{margin:0 0 14px;border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th:first-child,td:first-child{text-align:left;padding-left:0}
 thead th{color:var(--soft);font-weight:500}
@@ -48,7 +48,7 @@ thead th{color:var(--soft);font-weight:500}
 <body>
 <main>
 <h1>Same file, different molecule</h1>
-<p>Six Python libraries read the same 1,000 random Protein Data Bank entries with default settings. Five returned every residue in every file they opened. The sixth, ProDy, left residues out of 35 of them without a warning. In drug-discovery fragment screens, what it leaves out can be the drug.</p>
+<p>Six Python libraries read the same 1,000 random Protein Data Bank entries with default settings. Five returned every residue in every file they opened. The sixth, ProDy, left residues out of 35 of them without a warning. In some drug-discovery screens, what it leaves out is the very compound being studied.</p>
 
 <figure>
 <div id="matrix"></div>
@@ -71,21 +71,22 @@ thead th{color:var(--soft);font-weight:500}
 
 <h2>Why it happens</h2>
 <p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped.</p>
-<p>Fragment screens run into this by convention. The empty pocket is often labelled A and the pocket with the drug bound is labelled B.</p>
+<p>Fragment screens can run into this by design. Many are processed with PanDDA, and the empty pocket and the occupied pocket can be stored together under different letters. In the <a href="https://fraserlab.com/2022/08/08/Multi-state-models-from-PanDDA/">Fraser lab's guide</a>, A is the state without the ligand.</p>
 
-<h2>In fragment screens, the missing part is the drug</h2>
-<p>We checked every PanDDA fragment-screen entry in the archive. Of the 879 that mark a ligand as the subject of investigation, ProDy's default returns none of that ligand in <strong>497 (56.5%)</strong>. Biotite, which also keeps one position, lost none.</p>
-<div class="scroll"><table><thead><tr><th>Deposition group</th><th>Entries missing the ligand</th><th>Of</th></tr></thead><tbody><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - compounds from the QCRG AViDD center (G_1002383)</td><td>465</td><td>465</td></tr><tr><td>PanDDA analysis of F2X-Entry vs. Aar2/RNaseH (G_1002115)</td><td>20</td><td>20</td></tr><tr><td>Crystallographic fragment screening of SARS-CoV-2 PLpro-C111S mutant (G_1002354)</td><td>10</td><td>129</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - AVI-219 analogues (G_1002361)</td><td>2</td><td>2</td></tr></tbody></table></div>
-<p class="soft">Entries in a deposition group are processed alike, so the rate differs widely between groups: 4 of 19 have at least one affected entry. The table shows the five with the most.</p>
+<h2>In some screens, every compound disappears</h2>
+<p>This check covered all 5,599 PanDDA group-deposition entries in the archive. Of the 2,899 that mark a ligand as the subject of investigation, ProDy's default returns none of that ligand in <strong>925 (31.9%)</strong>. Biotite, which also keeps one position, lost none.</p>
+<p>That total is not a typical rate. At least 705 of the 925 are screens of one protein, the SARS-CoV-2 NSP3 macrodomain, and one campaign alone accounts for 465. Most campaigns have none.</p>
+<div class="scroll"><table><thead><tr><th>Deposition group</th><th>Entries missing the ligand</th><th>Of</th></tr></thead><tbody><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - compounds from the QCRG AViDD center (G_1002383)</td><td>465</td><td>465</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen (G_1002239)</td><td>52</td><td>52</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen (G_1002238)</td><td>51</td><td>51</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen (G_1002236)</td><td>50</td><td>50</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - ligands from CACHE Challenge #3 (G_1002327)</td><td>44</td><td>44</td></tr></tbody></table></div>
+<p class="soft">22 of 79 deposition groups have at least one affected entry. The table shows the five with the most. Counting every entry, whether or not it marks a ligand, 1,681 of 5,599 lose something other than water.</p>
 
 <h2>Across the whole archive, it is uncommon</h2>
 <div class="scroll"><table><thead><tr><th>Library</th><th>Lost a residue</th><th>Incomplete residue</th><th>Could not read</th></tr></thead><tbody><tr><td>Biopython 1.89</td><td>0</td><td>0</td><td>0</td></tr><tr><td>gemmi 0.7.5</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Biotite 2.0.0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>MDAnalysis 2.11.0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>mdtraj 1.11.2</td><td>0</td><td>0</td><td>2 [0.1% to 0.7%]</td></tr><tr><td>ProDy 2.6.1</td><td>35 [2.5% to 4.8%]</td><td>6 [0.3% to 1.3%]</td><td>0</td></tr></tbody></table></div>
-<p class="soft">1,000 entries drawn at random, mmCIF files, default settings, first model. Brackets are 95% intervals. The two files mdtraj could not open contain models with different atoms, which it refuses with a clear error.</p>
+<p class="soft">1,000 entries drawn at random, mmCIF files, default settings, first model. Brackets are 95% intervals; for a count of 0 the interval reaches 0.4%. The two files mdtraj could not open contain models with different atoms, which it refuses with a clear error.</p>
 <p>Of ProDy's 35 entries, 18 lost only water. Another 17 lost a ligand, a metal ion or part of the protein or nucleic acid.</p>
 <p>The libraries also differ on purpose. Gemmi and MDAnalysis return every alternative position, and the other four return one. So in the 400 entries that have alternatives, atom counts disagree even when nothing is wrong.</p>
 
 <h2>Where it did not matter</h2>
-<p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. We ran its own parser on 468 entries from its published test lists. One lost a sulfate ion, and none lost anything else. The risk is in feeding such tools new fragment-screen structures, not in that benchmark.</p>
+<p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. Its own parser was run on the 468 entries in its published test lists that have a PDB-format file. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
 
 <h2>Check your own files</h2>
 <pre>git clone https://github.com/MACVXACE/atomparity && cd atomparity

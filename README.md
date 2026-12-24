@@ -4,6 +4,7 @@ Check whether a structure-file reader returns the atoms that are in your PDB or 
 
 ```console
 $ git clone https://github.com/MACVXACE/atomparity && cd atomparity
+$ curl -O https://files.rcsb.org/download/5e1n.cif
 $ uv run --extra readers atomparity 5e1n.cif
 5e1n.cif: 6066 atoms, 330 residues in model 1
   reader                 atoms  residues lost  incomplete  invented  conformers
@@ -32,6 +33,20 @@ Atoms are matched by coordinates, never by chain or residue label, because libra
 ## Results
 
 <!-- results:start -->
+1,000 random PDB entries, mmCIF files, default settings, 95% intervals in brackets:
+
+| Library | Lost a residue | Incomplete residue | Could not read |
+|---|---|---|---|
+| Biopython 1.89 | 0 | 0 | 0 |
+| gemmi 0.7.5 | 0 | 0 | 0 |
+| Biotite 2.0.0 | 0 | 0 | 0 |
+| MDAnalysis 2.11.0 | 0 | 0 | 0 |
+| mdtraj 1.11.2 | 0 | 0 | 2 [0.1% to 0.7%] |
+| ProDy 2.6.1 | 35 [2.5% to 4.8%] | 6 [0.3% to 1.3%] | 0 |
+
+- Of ProDy's 35 entries, 18 lost only water and 17 lost a ligand, an ion or part of a chain.
+- **PanDDA fragment screens.** All 5,599 entries were checked. Of the 2,899 that mark a ligand as the subject of investigation, ProDy's default returns none of it in 925 (31.9%). This is concentrated: at least 705 are screens of one protein, the SARS-CoV-2 NSP3 macrodomain. In all, 22 of 79 deposition groups are affected. Biotite lost none.
+- **LigandMPNN's test lists.** Its own parser, which uses ProDy's default, lost one sulfate ion across 468 entries, and nothing else.
 <!-- results:end -->
 
 [PROTOCOL.md](PROTOCOL.md) has the rules. It was committed before the main run, and later additions are marked as such.

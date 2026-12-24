@@ -71,22 +71,22 @@ thead th{color:var(--soft);font-weight:500}
 
 <h2>Why it happens</h2>
 <p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped.</p>
-<p>Fragment screens can run into this by design. Many are processed with PanDDA, which stores the empty pocket and the occupied pocket together under different letters. Its <a href="https://pandda.bitbucket.io/pandda/tutorials.html">tutorial</a> gives A and B as an example for the empty state and C and D for the bound one. The <a href="https://fraserlab.com/2022/08/08/Multi-state-models-from-PanDDA/">Fraser lab's guide</a> uses A for the state without the ligand.</p>
+<p>Fragment screens can run into this by design. Many are processed with PanDDA, and the empty pocket and the occupied pocket can be stored together under different letters. In the <a href="https://fraserlab.com/2022/08/08/Multi-state-models-from-PanDDA/">Fraser lab's guide</a>, A is the state without the ligand.</p>
 
 <h2>In some screens, every compound disappears</h2>
 <p>This check covered all {{PN}} PanDDA group-deposition entries in the archive. Of the {{ELIG}} that mark a ligand as the subject of investigation, ProDy's default returns none of that ligand in <strong>{{GONE}} ({{GONEP}})</strong>. Biotite, which also keeps one position, lost {{BGONE}}.</p>
-<p>That total is not a typical rate. {{TOPN}} of the {{GONE}} come from one screening campaign, in which {{TOPN}} of {{TOPT}} entries are affected, while most campaigns have none.</p>
+<p>That total is not a typical rate. At least {{MACRO}} of the {{GONE}} are screens of one protein, the SARS-CoV-2 NSP3 macrodomain, and one campaign alone accounts for {{TOPN}}. Most campaigns have none.</p>
 <div class="scroll">{{GROUPS}}</div>
 <p class="soft">{{NHIT}} of {{NGROUPS}} deposition groups have at least one affected entry. The table shows the five with the most. Counting every entry, whether or not it marks a ligand, {{PANY}} of {{PN}} lose something other than water.</p>
 
 <h2>Across the whole archive, it is uncommon</h2>
 <div class="scroll">{{RATES}}</div>
-<p class="soft">{{N}} entries drawn at random, mmCIF files, default settings, first model. Brackets are 95% intervals. The two files mdtraj could not open contain models with different atoms, which it refuses with a clear error.</p>
+<p class="soft">{{N}} entries drawn at random, mmCIF files, default settings, first model. Brackets are 95% intervals; for a count of 0 the interval reaches {{ZERO}}. The two files mdtraj could not open contain models with different atoms, which it refuses with a clear error.</p>
 <p>Of ProDy's {{LOST}} entries, {{WATER}} lost only water. Another {{NONWATER}} lost a ligand, a metal ion or part of the protein or nucleic acid.</p>
 <p>The libraries also differ on purpose. Gemmi and MDAnalysis return every alternative position, and the other four return one. So in the {{ALT}} entries that have alternatives, atom counts disagree even when nothing is wrong.</p>
 
 <h2>Where it did not matter</h2>
-<p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. We ran its own parser on {{LMN}} entries from its published test lists. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
+<p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. Its own parser was run on the {{LMN}} entries in its published test lists that have a PDB-format file. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
 
 <h2>Check your own files</h2>
 <pre>git clone https://github.com/MACVXACE/atomparity && cd atomparity

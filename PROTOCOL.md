@@ -28,4 +28,5 @@ Committed before the corpus run. Any later change is listed under "Deviations".
 **Checking.** Every distinct class of violation is reduced to a minimal file and inspected by hand before it is described as a reader's behaviour.
 
 ## Deviations
-None yet.
+1. **Exploratory addition, 25 December 2026, written after the mmCIF sample results and before this run.** In the random sample, many of the residues ProDy did not return were ligands. LigandMPNN reads input with `prody.parsePDB` and publishes three test lists (small molecule, metal, nucleotide). We run its unmodified `parse_PDB` over the legacy PDB file of every listed entry that has one, and count entries where a non-water, non-polymer residue in the file has no atom in what ProDy returns by default. This tests the released inference parser on those entries. It says nothing about how the published benchmark numbers were computed.
+2. In legacy PDB files, "polymer" means an `ATOM` record, so modified residues stored as `HETATM` (such as selenomethionine) are counted as non-polymer there. In mmCIF, it means a residue with a `label_seq_id`.

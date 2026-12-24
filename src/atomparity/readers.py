@@ -70,7 +70,7 @@ def _mdtraj(path: str) -> Output:
 def _prody(path: str) -> Output:
     import prody
 
-    prody.confProDy(verbosity="none")
+    prody.LOGGER.verbosity = "none"  # confProDy() would save this to the user's ~/.prodyrc
     atoms = (prody.parseMMCIF if _is_cif(path) else prody.parsePDB)(path, model=1)
     if atoms is None:
         raise ValueError("reader returned None")

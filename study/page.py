@@ -57,6 +57,10 @@ def main() -> None:
         "BGONE": str(census["biotite"]["every_copy_lost"] or "none"),
         "NHIT": str(census["prody"]["groups_affected"]),
         "NGROUPS": str(census["prody"]["groups"]),
+        "PN": f"{census['entries']:,}",
+        "PANY": f"{census['prody']['any_entry_losing_more_than_water']:,}",
+        "TOPN": str(census["prody"]["by_group"][0][1]),
+        "TOPT": str(census["prody"]["by_group"][0][2]),
         "LMN": str(ligands["entries"]),
         "GROUPS": table(
             ["Deposition group", "Entries missing the ligand", "Of"],

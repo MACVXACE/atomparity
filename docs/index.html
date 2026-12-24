@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same file, different molecule</title>
+<meta name="description" content="Six Python libraries read the same 1,000 Protein Data Bank entries. Five returned every residue. One can drop the drug.">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--soft:#666;--rule:#dedede;--fill:#84b9f3;--gone:#ec4647;--link:#1b64be}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--soft:#9c9c9c;--rule:#3a3a3a;--fill:#1b64be;--gone:#eb6263;--link:#6aabf1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;margin:56px 0 10px;text-wrap:balance}
+p{max-width:66ch;margin:0 0 14px}
+a{color:var(--link)}
+.soft,figcaption,.key{color:var(--soft);font-size:15px}
+figure{margin:28px 0}
+figcaption{margin-top:10px;max-width:66ch}
+code,pre{font:14px/1.5 ui-monospace,Menlo,monospace}
+pre{border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
+.row{display:grid;grid-template-columns:104px 1fr 76px;gap:10px;align-items:center;font-size:15px;margin:5px 0}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.strip{display:block;width:100%;height:22px}
+.strip rect{fill:var(--fill)}.strip rect.gone{fill:var(--gone)}
+.strip rect:hover{stroke:var(--ink);stroke-width:.3}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 6px 0 0;vertical-align:-1px;background:var(--fill)}
+.key i.gone{background:var(--gone);margin-left:18px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:5px 9px;border-radius:5px;opacity:0}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+input[type=text]{font:inherit;width:9ch;padding:8px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+button,.file{font:inherit;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[type=submit]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#answer{min-height:7.5em;border-top:1px solid var(--rule);padding-top:14px}
+#answer strong{font-size:19px}
+#answer ul{margin:8px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--soft);font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<h1>Same file, different molecule</h1>
+<p>Six Python libraries read the same 1,000 random Protein Data Bank entries with default settings. Five returned every residue in every file they opened. The sixth, ProDy, left residues out of 35 of them without a warning. In drug-discovery fragment screens, what it leaves out can be the drug.</p>
+
+<figure>
+<div id="matrix"></div>
+<p class="key"><i></i>returned<i class="gone"></i>left out</p>
+<figcaption>The 145 protein residues of calmodulin entry <a href="https://www.rcsb.org/structure/5E1N">5E1N</a>, left to right, as each library returns them. ProDy keeps 85. This entry is an extreme case, chosen because it shows the effect clearly.</figcaption>
+</figure>
+
+<h2>Try any entry</h2>
+<p>This reads the file in your browser and lists what ProDy's default leaves out. Nothing is uploaded.</p>
+<form id="form">
+<label for="id">PDB ID</label>
+<input type="text" id="id" value="7IJ7" maxlength="4" autocomplete="off" spellcheck="false">
+<button type="submit">Check</button>
+<button type="button" data-id="5E1N">5E1N</button>
+<button type="button" data-id="4HHB">4HHB</button>
+<label class="file">Open a file<input type="file" id="file" accept=".cif,.mmcif,.pdb,.ent"></label>
+</form>
+<div id="answer" aria-live="polite"></div>
+<p class="soft">The rule behind this box gave the same list as ProDy itself on all 1,929 files in the random sample.</p>
+
+<h2>Why it happens</h2>
+<p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped.</p>
+<p>Fragment screens run into this by convention. The empty pocket is often labelled A and the pocket with the drug bound is labelled B.</p>
+
+<h2>In fragment screens, the missing part is the drug</h2>
+<p>We checked every PanDDA fragment-screen entry in the archive. Of the 879 that mark a ligand as the subject of investigation, ProDy's default returns none of that ligand in <strong>497 (56.5%)</strong>. Biotite, which also keeps one position, lost none.</p>
+<div class="scroll"><table><thead><tr><th>Deposition group</th><th>Entries missing the ligand</th><th>Of</th></tr></thead><tbody><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - compounds from the QCRG AViDD center (G_1002383)</td><td>465</td><td>465</td></tr><tr><td>PanDDA analysis of F2X-Entry vs. Aar2/RNaseH (G_1002115)</td><td>20</td><td>20</td></tr><tr><td>Crystallographic fragment screening of SARS-CoV-2 PLpro-C111S mutant (G_1002354)</td><td>10</td><td>129</td></tr><tr><td>PanDDA analysis group deposition of SARS-CoV-2 NSP3 macrodomain ligand screen - AVI-219 analogues (G_1002361)</td><td>2</td><td>2</td></tr></tbody></table></div>
+<p class="soft">Entries in a deposition group are processed alike, so the rate differs widely between groups: 4 of 19 have at least one affected entry. The table shows the five with the most.</p>
+
+<h2>Across the whole archive, it is uncommon</h2>
+<div class="scroll"><table><thead><tr><th>Library</th><th>Lost a residue</th><th>Incomplete residue</th><th>Could not read</th></tr></thead><tbody><tr><td>Biopython 1.89</td><td>0</td><td>0</td><td>0</td></tr><tr><td>gemmi 0.7.5</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Biotite 2.0.0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>MDAnalysis 2.11.0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>mdtraj 1.11.2</td><td>0</td><td>0</td><td>2 [0.1% to 0.7%]</td></tr><tr><td>ProDy 2.6.1</td><td>35 [2.5% to 4.8%]</td><td>6 [0.3% to 1.3%]</td><td>0</td></tr></tbody></table></div>
+<p class="soft">1,000 entries drawn at random, mmCIF files, default settings, first model. Brackets are 95% intervals. The two files mdtraj could not open contain models with different atoms, which it refuses with a clear error.</p>
+<p>Of ProDy's 35 entries, 18 lost only water. Another 17 lost a ligand, a metal ion or part of the protein or nucleic acid.</p>
+<p>The libraries also differ on purpose. Gemmi and MDAnalysis return every alternative position, and the other four return one. So in the 400 entries that have alternatives, atom counts disagree even when nothing is wrong.</p>
+
+<h2>Where it did not matter</h2>
+<p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. We ran its own parser on 468 entries from its published test lists. One lost a sulfate ion, and none lost anything else. The risk is in feeding such tools new fragment-screen structures, not in that benchmark.</p>
+
+<h2>Check your own files</h2>
+<pre>git clone https://github.com/MACVXACE/atomparity && cd atomparity
+uv run --extra readers atomparity your_structure.cif</pre>
+<p>It runs every library you have installed and exits with an error if one loses atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol, the results, and a tested way to read these files with ProDy.</p>
+</main>
+<div id="tip" role="status"></div>
+<script type="application/json" id="data">{"id": "5E1N", "residues": [["3", "GLN"], ["4", "LEU"], ["5", "THR"], ["6", "GLU"], ["7", "GLU"], ["8", "GLN"], ["9", "ILE"], ["10", "ALA"], ["11", "GLU"], ["12", "PHE"], ["13", "LYS"], ["14", "GLU"], ["15", "ALA"], ["16", "PHE"], ["17", "ALA"], ["18", "LEU"], ["19", "PHE"], ["20", "ASP"], ["21", "LYS"], ["22", "ASP"], ["23", "GLY"], ["24", "ASP"], ["25", "GLY"], ["26", "THR"], ["27", "ILE"], ["28", "THR"], ["29", "THR"], ["30", "LYS"], ["31", "GLU"], ["32", "LEU"], ["33", "GLY"], ["34", "THR"], ["35", "VAL"], ["36", "MSE"], ["37", "ARG"], ["38", "SER"], ["39", "LEU"], ["40", "GLY"], ["41", "GLN"], ["42", "ASN"], ["43", "PRO"], ["44", "THR"], ["45", "GLU"], ["46", "ALA"], ["47", "GLU"], ["48", "LEU"], ["49", "GLN"], ["50", "ASP"], ["51", "MSE"], ["52", "ILE"], ["53", "ASN"], ["54", "GLU"], ["55", "VAL"], ["56", "ASP"], ["57", "ALA"], ["58", "ASP"], ["59", "GLY"], ["60", "ASN"], ["61", "GLY"], ["62", "THR"], ["63", "ILE"], ["64", "ASP"], ["65", "PHE"], ["66", "PRO"], ["67", "GLU"], ["68", "PHE"], ["69", "LEU"], ["70", "SER"], ["71", "LEU"], ["72", "MSE"], ["73", "ALA"], ["74", "ARG"], ["75", "LYS"], ["76", "MSE"], ["77", "LYS"], ["78", "GLU"], ["79", "GLN"], ["80", "ASP"], ["81", "SER"], ["82", "GLU"], ["83", "GLU"], ["84", "GLU"], ["85", "LEU"], ["86", "ILE"], ["87", "GLU"], ["88", "ALA"], ["89", "PHE"], ["90", "LYS"], ["91", "VAL"], ["92", "PHE"], ["93", "ASP"], ["94", "ARG"], ["95", "ASP"], ["96", "GLY"], ["97", "ASN"], ["98", "GLY"], ["99", "LEU"], ["100", "ILE"], ["101", "SER"], ["102", "ALA"], ["103", "ALA"], ["104", "GLU"], ["105", "LEU"], ["106", "ARG"], ["107", "HIS"], ["108", "VAL"], ["109", "MSE"], ["110", "THR"], ["111", "ASN"], ["112", "LEU"], ["113", "GLY"], ["114", "GLU"], ["115", "LYS"], ["116", "LEU"], ["117", "THR"], ["118", "ASP"], ["119", "ASP"], ["120", "GLU"], ["121", "VAL"], ["122", "ASP"], ["123", "GLU"], ["124", "MSE"], ["125", "ILE"], ["126", "ARG"], ["127", "GLU"], ["128", "ALA"], ["129", "ASP"], ["130", "ILE"], ["131", "ASP"], ["132", "GLY"], ["133", "ASP"], ["134", "GLY"], ["135", "HIS"], ["136", "ILE"], ["137", "ASN"], ["138", "TYR"], ["139", "GLU"], ["140", "GLU"], ["141", "PHE"], ["142", "VAL"], ["143", "ARG"], ["144", "MSE"], ["145", "MSE"], ["146", "VAL"], ["147", "SER"]], "conformers": ["", "", "", "ABC", "ABC", "ABC", "ABD", "ABD", "BC", "ABCD", "ABC", "BCD", "", "", "", "BD", "BD", "BD", "BD", "BD", "BD", "BD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "AB", "AB", "AB", "AB", "AB", "AB", "AB", "AB", "AB", "BD", "ACD", "ABCD", "BCD", "ABCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "ABC", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "ABCD", "BD", "BD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "ABCD", "ABC", "ABC", "ABC", "ABC", "ABC", "ABC", "AB", "AB", "AB", "ABC", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "BCD", "ABD", "ABD", "ABD", "ABD", "ABCD", "AB", "AB", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "ABCD", "BCD", "BC", "BC", "BD", "BD", "BD", "BD", "BD", "BD", "BD", "", ""], "readers": {"biopython": {"version": "1.89", "atoms": 2450, "present": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"}, "gemmi": {"version": "0.7.5", "atoms": 6066, "present": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"}, "biotite": {"version": "2.0.0", "atoms": 2442, "present": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"}, "mdanalysis": {"version": "2.11.0", "atoms": 6066, "present": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"}, "mdtraj": {"version": "1.11.2", "atoms": 2450, "present": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"}, "prody": {"version": "2.6.1", "atoms": 1295, "present": "1111111101111110000001111111111111111111111111101000000000011000000000101000000100100010000000111111111110000000111111111111111111111101000000111"}}}</script>
+<script type="module">
+import { check } from "./check.js";
+const $ = (id) => document.getElementById(id);
+const make = (tag, text, parent) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  parent?.append(node);
+  return node;
+};
+
+const data = JSON.parse($("data").textContent);
+const names = { biopython: "Biopython", gemmi: "gemmi", biotite: "Biotite", mdanalysis: "MDAnalysis", mdtraj: "mdtraj", prody: "ProDy" };
+const NS = "http://www.w3.org/2000/svg";
+for (const [reader, { present }] of Object.entries(data.readers)) {
+  const row = make("div", undefined, $("matrix"));
+  row.className = "row";
+  make("span", names[reader], row);
+  const svg = document.createElementNS(NS, "svg");
+  const kept = [...present].filter((c) => c === "1").length;
+  svg.setAttribute("viewBox", `0 0 ${present.length * 4} 10`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("class", "strip");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${names[reader]} returns ${kept} of ${present.length} residues`);
+  [...present].forEach((c, i) => {
+    const cell = document.createElementNS(NS, "rect");
+    cell.setAttribute("x", i * 4);
+    cell.setAttribute("width", 3.2);
+    cell.setAttribute("height", 10);
+    if (c === "0") cell.setAttribute("class", "gone");
+    cell.dataset.i = i;
+    svg.append(cell);
+  });
+  svg.addEventListener("pointermove", (e) => {
+    const i = Math.min(present.length - 1, Math.floor((e.offsetX / svg.clientWidth) * present.length));
+    const [number, comp] = data.residues[i];
+    const labels = data.conformers[i];
+    $("tip").textContent = `${comp} ${number}, ${present[i] === "1" ? "returned" : "left out"}` +
+      (labels ? `, positions ${[...labels].join(" ")}` : "");
+    $("tip").style.cssText = `opacity:1;left:${Math.min(e.clientX + 12, innerWidth - 270)}px;top:${e.clientY + 14}px`;
+  });
+  svg.addEventListener("pointerleave", () => { $("tip").style.opacity = 0; });
+  row.append(svg);
+  make("span", `${kept} of ${present.length}`, row);
+}
+
+function show(name, text) {
+  const { atoms, residues, lost } = check(text);
+  const box = $("answer");
+  box.replaceChildren();
+  const important = lost.filter((r) => r.kind !== "water");
+  const waters = lost.length - important.length;
+  const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+  make("strong", lost.length
+    ? `${name}: ProDy's default leaves out ${plural(lost.length, "residue")} of ${residues.length.toLocaleString("en")}`
+    : `${name}: nothing is left out`, box);
+  if (important.length) {
+    const list = make("ul", undefined, box);
+    for (const r of important.slice(0, 8)) {
+      const kind = r.kind === "polymer" ? "part of the chain" : "ligand or ion";
+      make("li", `${r.label}, ${kind}, labelled ${[...r.alts].join(", ")}`, list);
+    }
+    if (important.length > 8) make("li", `and ${important.length - 8} more`, list);
+  }
+  if (waters) make("p", `${important.length ? "Also" : "Only"} ${plural(waters, "water molecule")}.`, box).className = "soft";
+  if (!lost.length) make("p", `All ${plural(residues.length, "residue")} (${plural(atoms, "atom")}) have at least one position ProDy reads.`, box).className = "soft";
+}
+const say = (message) => { $("answer").replaceChildren(); make("p", message, $("answer")); };
+
+let latest = 0;
+async function load(id) {
+  const ticket = ++latest;
+  id = id.trim().toUpperCase();
+  $("id").value = id;
+  if (!/^[0-9][A-Z0-9]{3}$/.test(id)) return say("A PDB ID is a digit followed by three letters or digits, such as 7IJ7.");
+  say(`Reading ${id}…`);
+  try {
+    const reply = await fetch(`https://files.rcsb.org/download/${id}.cif`);
+    if (reply.status === 404) throw new Error(`There is no current entry called ${id}.`);
+    if (!reply.ok) throw new Error(`The Protein Data Bank answered with error ${reply.status}. Try again in a minute.`);
+    const text = await reply.text();
+    if (ticket === latest) show(id, text);
+  } catch (error) {
+    if (ticket === latest) say(error instanceof TypeError ? "Could not reach the Protein Data Bank. Check your connection, or open a file instead." : error.message);
+  }
+}
+$("form").addEventListener("submit", (e) => { e.preventDefault(); load($("id").value); });
+for (const b of document.querySelectorAll("[data-id]")) b.addEventListener("click", () => load(b.dataset.id));
+$("file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  latest++;
+  try { show(file.name, await file.text()); } catch (error) { say(error.message); }
+  e.target.value = "";
+});
+load("7IJ7");
+</script>
+</body>
+</html>

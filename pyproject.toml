@@ -32,3 +32,6 @@ files = ["src"]
 module = ["Bio.*", "gemmi.*", "biotite.*", "MDAnalysis.*", "mdtraj.*", "prody.*", "numpy.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+testpaths = ["tests"]

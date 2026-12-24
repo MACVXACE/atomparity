@@ -1,0 +1,59 @@
+{
+ "entries": 191,
+ "with_flagged_ligand": 174,
+ "prody": {
+  "errors": 0,
+  "every_copy_lost": 12,
+  "some_copy_lost": 12,
+  "share": 0.06896551724137931,
+  "groups_affected": 2,
+  "groups": 4,
+  "by_group": [
+   [
+    "G_1002354",
+    10,
+    129
+   ],
+   [
+    "G_1002361",
+    2,
+    2
+   ]
+  ],
+  "conformer_labels_of_lost": [
+   [
+    "B",
+    11
+   ],
+   [
+    "B/C",
+    1
+   ]
+  ],
+  "ids": [
+   "13NM",
+   "13NT",
+   "13OA",
+   "13OD",
+   "13OF",
+   "13OT",
+   "13QE",
+   "13QG",
+   "13RG",
+   "13RH",
+   "13VB",
+   "13VC"
+  ]
+ },
+ "biotite": {
+  "errors": 0,
+  "every_copy_lost": 0,
+  "some_copy_lost": 0,
+  "share": 0.0,
+  "groups_affected": 0,
+  "groups": 4,
+  "by_group": [],
+  "conformer_labels_of_lost": [],
+  "ids": []
+ }
+}

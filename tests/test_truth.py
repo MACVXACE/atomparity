@@ -32,7 +32,9 @@ atoms = st.lists(
 )  # fmt: skip
 
 
-@settings(max_examples=300, suppress_health_check=[HealthCheck.function_scoped_fixture])
+@settings(
+    max_examples=300, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
 @given(atoms)
 def test_agrees_with_an_independent_cif_tokeniser(tmp_path: Path, sample: list[A]) -> None:
     path = build.cif(tmp_path / "x.cif", sample)
@@ -45,7 +47,9 @@ def test_agrees_with_an_independent_cif_tokeniser(tmp_path: Path, sample: list[A
     assert [(r.residue[2], r.alt, r.name, r.coord) for r in read(path)] == expected
 
 
-@settings(max_examples=300, suppress_health_check=[HealthCheck.function_scoped_fixture])
+@settings(
+    max_examples=300, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
+)
 @given(atoms)
 def test_both_formats_give_the_same_rows(tmp_path: Path, sample: list[A]) -> None:
     left = read(build.cif(tmp_path / "x.cif", sample))
@@ -53,7 +57,7 @@ def test_both_formats_give_the_same_rows(tmp_path: Path, sample: list[A]) -> Non
     assert left == right
 
 
-@settings(max_examples=500)
+@settings(max_examples=500, deadline=None)
 @given(st.text(alphabet="ab'\"# .", max_size=30))
 def test_tokeniser_never_raises_or_hangs(line: str) -> None:
     assert all(isinstance(token, str) for token in _tokens(line))

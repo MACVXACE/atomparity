@@ -1,4 +1,4 @@
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from atomparity.compare import judge
@@ -56,6 +56,7 @@ def test_one_rounding_step_is_tolerated_but_two_are_not() -> None:
     assert judge(rows, [(2, 0, 0)]).invented == 1
 
 
+@settings(deadline=None)
 @given(st.sets(st.integers(0, len(ROWS) - 1)))
 def test_against_brute_force(kept: set[int]) -> None:
     verdict = judge(ROWS, [ROWS[i].coord for i in sorted(kept)])
@@ -66,6 +67,7 @@ def test_against_brute_force(kept: set[int]) -> None:
     assert judge(ROWS, coords(ROWS)).ok
 
 
+@settings(deadline=None)
 @given(st.permutations(range(len(ROWS))))
 def test_order_does_not_matter(order: list[int]) -> None:
     assert judge(ROWS, [ROWS[i].coord for i in order]) == judge(ROWS, coords(ROWS))

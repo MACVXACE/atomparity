@@ -1,0 +1,11 @@
+$ curl -O https://files.rcsb.org/download/5e1n.cif
+$ atomparity 5e1n.cif
+5e1n.cif: 6066 atoms, 330 residues in model 1
+  reader                 atoms  residues lost  incomplete  invented  conformers
+  biopython 1.89          2450              0           0         0  one, some mixed
+  gemmi 0.7.5             6066              0           0         0  all
+  biotite 2.0.0           2442              0           0         0  one
+  mdanalysis 2.11.0       6066              0           0         0  all
+  mdtraj 1.11.2           2450              0           0         0  one, some mixed
+  prody 2.6.1             1295             94          12         0  one
+      lost: A/GLU11, A/LEU18, A/PHE19, A/ASP20, A/LYS21, A/ASP22 and 88 more

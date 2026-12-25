@@ -29,14 +29,19 @@ pre{border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 6px 0 0;vertical-align:-1px;background:var(--fill)}
 .key i.gone{background:var(--gone);margin-left:18px}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:5px 9px;border-radius:5px;opacity:0}
-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+form,.buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
 input[type=text]{font:inherit;width:9ch;padding:8px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);text-transform:uppercase}
-button,.file{font:inherit;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:inherit;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 button[type=submit]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.file:focus-within,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-#answer{min-height:7.5em;border-top:1px solid var(--rule);padding-top:14px}
+button[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+.drop{display:block;border:1px dashed var(--soft);border-radius:6px;padding:20px;margin:16px 0;cursor:pointer}
+.drop span{display:block;color:var(--soft);font-size:15px}
+.drop.over{border-style:solid;border-color:var(--link)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#answer{min-height:8.5em;border:solid var(--rule);border-width:1px 0;padding:14px 0;overflow-wrap:anywhere}
 #answer strong{font-size:19px}
+#answer p{margin:6px 0 0}
 #answer ul{margin:8px 0 0;padding-left:20px}
 .scroll{overflow-x:auto}
 table{margin:0 0 14px;border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
@@ -56,17 +61,20 @@ thead th{color:var(--soft);font-weight:500}
 <figcaption>The {{FIGN}} protein residues of calmodulin entry <a href="https://www.rcsb.org/structure/5E1N">5E1N</a>, left to right, as each library returns them. ProDy keeps {{FIGK}}. This entry is an extreme case, chosen because it shows the effect clearly.</figcaption>
 </figure>
 
-<h2>Try any entry</h2>
-<p>This reads the file in your browser and lists what ProDy's default leaves out. Nothing is uploaded.</p>
-<form id="form">
-<label for="id">PDB ID</label>
-<input type="text" id="id" value="7IJ7" maxlength="4" autocomplete="off" spellcheck="false">
-<button type="submit">Check</button>
-<button type="button" data-id="5E1N">5E1N</button>
-<button type="button" data-id="4HHB">4HHB</button>
-<label class="file">Open a file<input type="file" id="file" accept=".cif,.mmcif,.pdb,.ent"></label>
-</form>
+<h2>Try it</h2>
+<p>See what ProDy's default leaves out of a structure. Start with an example:</p>
+<div class="buttons">
+<button type="button" data-demo="7ij7">Fragment screen</button>
+<button type="button" data-demo="two_models_a_and_b">Two models</button>
+<button type="button" data-demo="1ejg">Nothing missing</button>
+</div>
 <div id="answer" aria-live="polite"></div>
+<form id="form">
+<label for="id">Or look up a PDB ID</label>
+<input type="text" id="id" placeholder="5E1N" maxlength="4" autocomplete="off" spellcheck="false">
+<button type="submit">Check</button>
+</form>
+<label class="drop" id="drop"><strong>Or drop your own .cif or .pdb file here</strong><span>Click to choose one. It is read on your computer and never uploaded.</span><input type="file" id="file"></label>
 <p class="soft">The rule behind this box gave the same list as ProDy itself on all {{MATCHED}} files in the random sample.</p>
 
 <h2>Why it happens</h2>
@@ -89,9 +97,9 @@ thead th{color:var(--soft);font-weight:500}
 <p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. Its own parser was run on the {{LMN}} entries in its published test lists that have a PDB-format file. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
 
 <h2>Check your own files</h2>
-<pre>git clone https://github.com/MACVXACE/atomparity && cd atomparity
-uv run --extra readers atomparity your_structure.cif</pre>
-<p>It runs every library you have installed and exits with an error if one loses atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol, the results, and a tested way to read these files with ProDy.</p>
+<pre>pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
+atomparity your_structure.cif</pre>
+<p>It runs all six libraries. The exit code says whether one lost atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol, the results, and a tested way to read these files with ProDy.</p>
 </main>
 <div id="tip" role="status"></div>
 <script type="application/json" id="data">{{DATA}}</script>
@@ -141,34 +149,40 @@ for (const [reader, { present }] of Object.entries(data.readers)) {
   make("span", `${kept} of ${present.length}`, row);
 }
 
-function show(name, text) {
-  const { atoms, residues, lost } = check(text);
+function show(name, text, note) {
+  const { residues, lost, models, failsWithoutModel } = check(text);
   const box = $("answer");
   box.replaceChildren();
   const important = lost.filter((r) => r.kind !== "water");
   const waters = lost.length - important.length;
   const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
   make("strong", lost.length
-    ? `${name}: ProDy's default leaves out ${plural(lost.length, "residue")} of ${residues.length.toLocaleString("en")}`
-    : `${name}: nothing is left out`, box);
+    ? `${name}: ProDy's default leaves out ${lost.length.toLocaleString("en")} of ${plural(residues.length, "residue")}`
+    : `${name}: ProDy's default returns ${residues.length === 1 ? "the only residue" : `all ${plural(residues.length, "residue")}`}`, box);
   if (important.length) {
     const list = make("ul", undefined, box);
     for (const r of important.slice(0, 8)) {
       const kind = r.kind === "polymer" ? "part of the chain" : "ligand or ion";
-      make("li", `${r.label}, ${kind}, labelled ${[...r.alts].join(", ")}`, list);
+      make("li", `${r.label}, ${kind}, labelled ${[...r.alts].map((alt) => alt || "blank").join(", ")}`, list);
     }
     if (important.length > 8) make("li", `and ${important.length - 8} more`, list);
   }
-  if (waters) make("p", `${important.length ? "Also" : "Only"} ${plural(waters, "water molecule")}.`, box).className = "soft";
-  if (!lost.length) make("p", `All ${plural(residues.length, "residue")} (${plural(atoms, "atom")}) have at least one position ProDy reads.`, box).className = "soft";
+  if (waters) make("p", `${important.length ? "Also" : "Only"} ${plural(waters, "water molecule")}.`, box);
+  if (failsWithoutModel) {
+    make("p", `The file has ${models} models. ProDy {{PRODY}} reads it only with model=1 set. A plain parseMMCIF call stops with an error.`, box);
+  }
+  if (note) make("p", note, box).className = "soft";
 }
 const say = (message) => { $("answer").replaceChildren(); make("p", message, $("answer")); };
 
-let latest = 0;
-async function load(id) {
-  const ticket = ++latest;
-  id = id.trim().toUpperCase();
-  $("id").value = id;
+let latest = 0; // a slow answer must not replace a newer one
+const begin = (demo) => {
+  for (const b of document.querySelectorAll("[data-demo]")) b.setAttribute("aria-pressed", b.dataset.demo === demo);
+  return ++latest;
+};
+
+async function lookUp(id) {
+  const ticket = begin();
   if (!/^[0-9][A-Z0-9]{3}$/.test(id)) return say("A PDB ID is a digit followed by three letters or digits, such as 7IJ7.");
   say(`Reading ${id}…`);
   try {
@@ -178,19 +192,44 @@ async function load(id) {
     const text = await reply.text();
     if (ticket === latest) show(id, text);
   } catch (error) {
-    if (ticket === latest) say(error instanceof TypeError ? "Could not reach the Protein Data Bank. Check your connection, or open a file instead." : error.message);
+    if (ticket === latest) say(error instanceof TypeError ? "Could not reach the Protein Data Bank. Check your connection, or use a file instead." : error.message);
   }
 }
-$("form").addEventListener("submit", (e) => { e.preventDefault(); load($("id").value); });
-for (const b of document.querySelectorAll("[data-id]")) b.addEventListener("click", () => load(b.dataset.id));
-$("file").addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  latest++;
-  try { show(file.name, await file.text()); } catch (error) { say(error.message); }
-  e.target.value = "";
+
+async function open(files) {
+  const ticket = begin();
+  if (files.length !== 1) return say("Please use one file at a time.");
+  const [file] = files;
+  say(`Reading ${file.name}…`);
+  let text;
+  try {
+    const gzip = /\.gz$/i.test(file.name);
+    text = await (gzip ? new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))) : file).text();
+  } catch {
+    if (ticket === latest) say(`${file.name} could not be opened. It may be a folder or a damaged file.`);
+    return;
+  }
+  if (ticket !== latest) return;
+  try { show(file.name, text); } catch (error) { say(`${file.name}: ${error.message}`); }
+}
+
+const demo = (key) => { begin(key); show(...data.demos[key]); };
+for (const b of document.querySelectorAll("[data-demo]")) b.addEventListener("click", () => demo(b.dataset.demo));
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  $("id").value = $("id").value.trim().toUpperCase();
+  lookUp($("id").value);
 });
-load("7IJ7");
+$("file").addEventListener("change", (e) => { if (e.target.files.length) open([...e.target.files]); e.target.value = ""; });
+// Accept a drop anywhere, so that a near miss does not make the browser leave the page.
+addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", (e) => {
+  e.preventDefault();
+  $("drop").classList.remove("over");
+  if (e.dataTransfer.files.length) open([...e.dataTransfer.files]);
+});
+demo("7ij7");
 </script>
 </body>
 </html>

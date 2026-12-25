@@ -12,3 +12,7 @@ DECISION.md
 .scratch/
 LAUNCH.md
 UPSTREAM.md
+# local temp files, caches and upstream patches
+.tmp/
+.cache/
+upstream_patches/

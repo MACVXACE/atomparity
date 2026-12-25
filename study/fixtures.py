@@ -63,6 +63,11 @@ MADE = {
     "two_residue_types": atoms(1) + atoms(2, "A", comp="SER") + atoms(2, "B", comp="THR"),
     "two_models": [*atoms(1), *atoms(2, "B"), *atoms(1, start=70.0, model=2),
                    *atoms(2, "B", 80.0, model=2)],
+    "two_models_a_and_b": [*atoms(1), *atoms(2, "A"), *atoms(2, "B"),
+                           *atoms(1, start=70.0, model=2),
+                           *atoms(2, "A", 80.0, model=2), *atoms(2, "B", 90.0, model=2)],
+    "two_models_ordered": [*atoms(1), *atoms(2), *atoms(1, start=70.0, model=2),
+                           *atoms(2, start=80.0, model=2)],
     "nothing_blank_or_a": atoms(1, "C") + atoms(2, "B") + atoms(3, "C"),
 }  # fmt: skip
 

@@ -31,7 +31,18 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     return f"<table><thead><tr>{top}</tr></thead><tbody>{body}</tbody></table>"
 
 
-def main() -> None:
+DEMOS = {
+    "7ij7": (
+        "Part of 7IJ7",
+        "A piece of a real entry. The missing A1AKG is the compound under study.",
+    ),
+    "two_models_a_and_b": ("Two models", "A small file made for this test."),
+    "1ejg": ("Part of 1EJG", "A piece of a real entry. It has alternatives, and each has an A."),
+}
+
+
+def render() -> tuple[str, str]:
+    """Return docs/index.html and README.md as they should be, given the result files."""
     results, census, ligands, figure = map(
         load, ("results.json", "pandda.json", "ligands.json", "figure.json")
     )
@@ -46,6 +57,18 @@ def main() -> None:
         return "macrodomain" in titles[group].lower()
 
     kept = figure["readers"]["prody"]["present"]
+    demos = {
+        key: [name, (HERE.parent / "tests" / "fixtures" / f"{key}.cif").read_text(), note]
+        for key, (name, note) in DEMOS.items()
+    }
+    # the prose on the page names these facts in words
+    others = [rates[f"{r}.{f}"] for r in NAMES if r != "prody" for f in ("cif", "pdb")]
+    assert not any(e[k]["entries"] for e in others for k in ("RESIDUE", "ATOM", "INVENTED"))
+    assert [r for r in NAMES if rates[f"{r}.cif"]["READ"]["entries"]] == ["mdtraj"]
+    assert rates["mdtraj.cif"]["READ"]["entries"] == 2
+    assert [len(r["lost"]) for r in ligands["entries_losing_a_ligand"]] == [1]
+    assert "/SO4" in ligands["entries_losing_a_ligand"][0]["lost"][0]["ligand"]
+
     values = {
         "N": f"{prody['RESIDUE']['of']:,}",
         "LOST": str(len(lossy)),
@@ -82,13 +105,13 @@ def main() -> None:
                 for r in NAMES
             ],
         ),
-        "DATA": json.dumps(figure).replace("<", "\\u003c"),
+        "PRODY": prody["version"],
+        "DATA": json.dumps(figure | {"demos": demos}).replace("<", "\\u003c"),
     }
     page = (HERE / "page.html").read_text()
     for key, value in values.items():
         page = page.replace("{{" + key + "}}", value)
     assert "{{" not in page, "a placeholder was left unfilled"
-    (HERE.parent / "docs" / "index.html").write_text(page)
     v = values
     lines = [
         f"{v['N']} random PDB entries, mmCIF files, default settings, 95% intervals in brackets:",
@@ -113,12 +136,18 @@ def main() -> None:
         f"- **LigandMPNN's test lists.** Its own parser, which uses ProDy's default, lost one "
         f"sulfate ion across {v['LMN']} entries, and nothing else.",
     ]
-    readme = HERE.parent / "README.md"
-    head, rest = readme.read_text().split("<!-- results:start -->")
-    tail = rest.split("<!-- results:end -->")[1]
-    block = "\n".join(lines)
-    readme.write_text(f"{head}<!-- results:start -->\n{block}\n<!-- results:end -->{tail}")
-    print({k: x for k, x in values.items() if len(x) < 40})
+    readme = (HERE.parent / "README.md").read_text()
+    for name, block in (
+        ("results", "\n".join(lines)),
+        ("example", f"```console\n{(HERE / 'example.txt').read_text()}```"),
+    ):
+        head, rest = readme.split(f"<!-- {name}:start -->")
+        tail = rest.split(f"<!-- {name}:end -->")[1]
+        readme = f"{head}<!-- {name}:start -->\n{block}\n<!-- {name}:end -->{tail}"
+    return page, readme
 
 
-main()
+if __name__ == "__main__":
+    page, readme = render()
+    (HERE.parent / "docs" / "index.html").write_text(page)
+    (HERE.parent / "README.md").write_text(readme)

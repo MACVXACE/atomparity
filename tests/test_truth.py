@@ -1,3 +1,4 @@
+import contextlib
 import gzip
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from build import A
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from atomparity.truth import FormatError, _tokens, read
+from atomparity.truth import FormatError, _tokens, parse, read
 
 ONE = [A("N", 1), A("CA", 2), A("C", 3)]
 
@@ -102,3 +103,22 @@ def test_refuses_files_without_usable_atoms(tmp_path: Path, name: str, text: str
     path.write_text(text)
     with pytest.raises(FormatError):
         read(path)
+
+
+CIF_TEXT = (Path(__file__).parent / "fixtures" / "6dpp.cif").read_text()
+PDB_TEXT = (Path(__file__).parent / "fixtures" / "6dpp.pdb").read_text()
+
+
+@settings(max_examples=600, deadline=None)
+@given(
+    st.sampled_from([("cif", CIF_TEXT), ("pdb", PDB_TEXT)]),
+    st.integers(0, 6000),
+    st.integers(0, 80),
+    st.text(max_size=20),
+)
+def test_damaged_text_is_read_or_refused_never_a_crash(
+    source: tuple[str, str], at: int, length: int, junk: str
+) -> None:
+    kind, text = source
+    with contextlib.suppress(FormatError):
+        assert parse(text[:at] + junk + text[at + length :], kind)

@@ -4,6 +4,9 @@
 const WATER = new Set(["HOH", "DOD", "WAT"]);
 const TOKEN = /'(?:[^']|'(?=\S))*'(?=\s|$)|"(?:[^"]|"(?=\S))*"(?=\s|$)|\S+/g;
 
+const finite = (...values) =>
+  values.every((v) => v !== undefined && v.trim() !== "" && Number.isFinite(Number(v)));
+
 function tokens(line) {
   if (!/['"#]/.test(line)) return line.trim().split(/\s+/).filter(Boolean);
   const out = [];
@@ -17,7 +20,6 @@ function tokens(line) {
 
 function* cifRows(lines) {
   const start = lines.findIndex((l) => /^_atom_site\./i.test(l));
-  if (start < 0) throw new Error("This file has no atom table.");
   const column = {};
   let width = 0;
   let single = [];
@@ -32,7 +34,18 @@ function* cifRows(lines) {
     const value = raw(row, names.find((n) => n in column));
     return value === "." || value === "?" ? "" : value;
   };
-  const make = (row) => ({
+  if (!["cartn_x", "cartn_y", "cartn_z"].every((name) => name in column)) {
+    throw new Error("The atom table has no coordinates.");
+  }
+  let count = 0;
+  const make = (row) => {
+    count++;
+    if (!finite(...["cartn_x", "cartn_y", "cartn_z"].map((name) => row[column[name]]))) {
+      throw new Error(`Atom row ${count} has no usable coordinates.`);
+    }
+    return fields(row);
+  };
+  const fields = (row) => ({
     model: pick(row, "pdbx_pdb_model_num"),
     unit: pick(row, "label_asym_id", "auth_asym_id"),
     chain: pick(row, "auth_asym_id", "label_asym_id"),
@@ -43,6 +56,7 @@ function* cifRows(lines) {
     polymer: pick(row, "label_seq_id") !== "",
   });
   if (single.length) {
+    if (single.length !== width) throw new Error("The atom table is malformed.");
     yield make(single);
     return;
   }
@@ -53,18 +67,24 @@ function* cifRows(lines) {
       if (line.trim() && line[0] !== "#") return;
       continue;
     }
+    if (line[0] === ";") throw new Error("The atom table contains multi-line text.");
     pending = pending.concat(tokens(line));
     while (pending.length >= width) {
       yield make(pending.slice(0, width));
       pending = pending.slice(width);
     }
   }
+  if (pending.length) throw new Error("The file is cut short: its last atom row is incomplete.");
 }
 
 function* pdbRows(lines) {
-  for (const l of lines) {
+  for (const [i, l] of lines.entries()) {
     if (l.startsWith("ENDMDL")) return;
     if (!l.startsWith("ATOM  ") && !l.startsWith("HETATM")) continue;
+    if (l.length < 54) throw new Error(`Line ${i + 1} is cut short.`);
+    if (!finite(l.slice(30, 38), l.slice(38, 46), l.slice(46, 54))) {
+      throw new Error(`Line ${i + 1} has no usable coordinates.`);
+    }
     const chain = l[21].trim();
     yield {
       model: "", unit: chain, chain, number: l.slice(22, 26).trim(), icode: l[26].trim(),
@@ -73,18 +93,42 @@ function* pdbRows(lines) {
   }
 }
 
+// In mmCIF, if no atom is unlabelled or "A", ProDy keeps the label of the first atom instead.
+function keptLabels(counts, cif) {
+  const usual = counts.has("") || counts.has("A");
+  return new Set(usual || !cif ? ["", "A"] : [counts.keys().next().value]);
+}
+
+const total = (counts, keeps) =>
+  [...counts].reduce((n, [alt, count]) => n + (!keeps || keeps.has(alt) ? count : 0), 0);
+
+// Without model=..., ProDy cuts the atoms it kept into models of equal size, measured before any
+// were dropped. If the pieces come out uneven, it raises an error.
+function failsWithoutModel(models, cif) {
+  if (!cif || models.size < 2) return false;
+  const counts = new Map();
+  for (const model of models.values()) {
+    for (const [alt, n] of model) counts.set(alt, (counts.get(alt) ?? 0) + n);
+  }
+  const kept = total(counts, keptLabels(counts, cif));
+  const size = Math.floor(total(counts) / models.size);
+  const piece = (i) => Math.max(0, Math.min(kept - i * size, size));
+  return [...models.keys()].some((_, i) => piece(i) !== piece(0));
+}
+
 export function check(text) {
   const lines = text.split(/\r?\n/);
   const cif = lines.some((l) => /^_atom_site\./i.test(l));
   const rows = cif ? cifRows(lines) : pdbRows(lines);
   const residues = new Map();
-  const atomsWith = new Map();
-  let atoms = 0;
+  const models = new Map();
   let model;
   for (const row of rows) {
     model ??= row.model;
+    if (!models.has(row.model)) models.set(row.model, new Map());
+    const counts = models.get(row.model);
+    counts.set(row.alt, (counts.get(row.alt) ?? 0) + 1);
     if (row.model !== model) continue;
-    atoms++;
     const key = JSON.stringify([row.unit, row.chain, row.number, row.icode]);
     let residue = residues.get(key);
     if (!residue) {
@@ -94,16 +138,20 @@ export function check(text) {
       residues.set(key, residue);
     }
     residue.alts.add(row.alt);
-    atomsWith.set(row.alt, (atomsWith.get(row.alt) ?? 0) + 1);
   }
-  if (!atoms) throw new Error("No atoms found. Use a .cif, .mmcif, .pdb or .ent file.");
-  // In mmCIF, if no atom is unlabelled or "A", ProDy keeps the label of the first atom instead.
-  const usual = atomsWith.has("") || atomsWith.has("A");
-  const keeps = new Set(usual || !cif ? ["", "A"] : [atomsWith.keys().next().value]);
-  const kept = [...atomsWith].reduce((n, [alt, count]) => n + (keeps.has(alt) ? count : 0), 0);
+  if (!residues.size) throw new Error("No atoms found. Use a .cif, .mmcif, .pdb or .ent file.");
+  const counts = models.get(model);
+  const keeps = keptLabels(counts, cif);
   const list = [...residues.values()];
   const lost = list
     .filter((r) => ![...r.alts].some((alt) => keeps.has(alt)))
     .map((r) => ({ ...r, alts: [...r.alts].sort().join("") }));
-  return { atoms, kept, residues: list, lost };
+  return {
+    atoms: total(counts),
+    kept: total(counts, keeps),
+    residues: list,
+    lost,
+    models: models.size,
+    failsWithoutModel: failsWithoutModel(models, cif),
+  };
 }

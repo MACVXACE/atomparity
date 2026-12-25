@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
+import math
 import subprocess
 import sys
 import tempfile
@@ -15,7 +15,7 @@ from typing import Any
 from . import __version__
 from .compare import judge
 from .readers import READERS, run, version
-from .truth import Coord, FormatError, read
+from .truth import Coord, FormatError, file_format, load, parse
 
 _WORKER = "from atomparity.cli import _worker; _worker()"
 
@@ -34,11 +34,12 @@ def _worker() -> None:
 def _isolated(reader: str, path: str, timeout: float) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder, "out.json")
-        command = [sys.executable, "-c", _WORKER, reader, path, str(target)]
+        # -P: never import a "gemmi.py" or "Bio" that happens to be in the current folder
+        command = [sys.executable, "-P", "-c", _WORKER, reader, path, str(target)]
         try:
             done = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
-            return {"error": f"no answer after {timeout:g} s"}
+            return {"error": f"no answer after {timeout:g} s", "timed_out": True}
         if not target.exists():
             return {"error": f"process died with exit code {done.returncode}"}
         result: dict[str, Any] = json.loads(target.read_text())
@@ -47,17 +48,32 @@ def _isolated(reader: str, path: str, timeout: float) -> dict[str, Any]:
 
 def check(path: str, readers: list[str], timeout: float = 60.0) -> dict[str, Any]:
     """Compare each reader's default output with the atoms in one file."""
-    rows = read(path)
+    kind = file_format(path)
+    content = load(path)
+    rows = parse(content.decode("utf-8", errors="replace"), kind)
     with tempfile.TemporaryDirectory() as folder:
         plain = path
-        if path.endswith(".gz"):  # not every reader opens gzip, so hand all of them the same text
-            plain = str(Path(folder, Path(path).name.removesuffix(".gz")))
-            Path(plain).write_bytes(gzip.decompress(Path(path).read_bytes()))
+        if not path.endswith(f".{kind}"):
+            # some readers refuse .gz, .ent, .mmcif or .CIF by name alone, which says nothing
+            # about the atoms, so all of them get the same content under a plain name
+            plain = str(Path(folder, f"structure.{kind}"))
+            Path(plain).write_bytes(content)
+
+        def attempt(name: str) -> dict[str, Any]:
+            result = _isolated(name, plain, timeout)
+            # A library's first import after installation can use up the time on its own,
+            # so running out of time counts only if it happens again.
+            return _isolated(name, plain, timeout) if result.get("timed_out") else result
+
         with ThreadPoolExecutor(max_workers=3) as pool:
-            raw = list(pool.map(lambda name: _isolated(name, plain, timeout), readers))
+            raw = list(pool.map(attempt, readers))
     results: dict[str, Any] = {}
     for name, item in zip(readers, raw, strict=True):
-        entry: dict[str, Any] = {"version": version(name), "error": item.get("error")}
+        error = item.get("error")
+        entry: dict[str, Any] = {
+            "version": version(name),
+            "error": error.replace(plain, path) if error else None,
+        }
         if "coords" in item:
             coords: list[Coord] = [(x, y, z) for x, y, z in item["coords"]]
             verdict = judge(rows, coords)
@@ -104,37 +120,62 @@ def _render(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _seconds(text: str) -> float:
+    value = float(text)
+    if not (value > 0 and math.isfinite(value)):
+        raise ValueError
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="atomparity",
         description="Check whether structure-file readers return the atoms that are in the file.",
-        epilog="Exit code: 0 all readers passed, 1 a reader lost or invented atoms or failed, "
-        "2 the check could not run.",
+        epilog="Exit codes: 0, every reader returned every residue. 1, a reader lost or invented "
+        "atoms, or failed on a file that is valid. 2, something was not checked: a file could not "
+        "be read, or the command was wrong. 2 takes priority over 1.",
     )
     parser.add_argument("files", nargs="+", metavar="FILE", help=".cif, .mmcif, .pdb, .ent or .gz")
     parser.add_argument(
-        "-r", "--reader", action="append", choices=sorted(READERS), help="only this reader"
+        "-r",
+        "--reader",
+        action="append",
+        choices=sorted(READERS),
+        help="only this reader (repeatable)",
+    )
+    parser.add_argument(
+        "--strict", action="store_true", help="exit 2 if a reader is not installed, not skip it"
     )
     parser.add_argument("--json", action="store_true", help="print machine-readable results")
-    parser.add_argument("--timeout", type=float, default=60.0, help="seconds per reader and file")
+    parser.add_argument(
+        "--timeout", type=_seconds, default=60.0, help="seconds per reader and file (default: 60)"
+    )
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
 
-    chosen = args.reader or list(READERS)
+    chosen = list(dict.fromkeys(args.reader or READERS))
     installed = [name for name in chosen if version(name)]
-    if not installed:
-        print("atomparity: none of the requested readers is installed", file=sys.stderr)
+    missing = [name for name in chosen if name not in installed]
+    if missing:
+        print(f"atomparity: not installed: {', '.join(missing)}", file=sys.stderr)
+    if not installed or (missing and args.strict):
+        print(f"atomparity: to install: pip install {' '.join(missing)}", file=sys.stderr)
         return 2
-    reports = []
+
+    reports: list[dict[str, Any]] = []
     for path in args.files:
         try:
             reports.append(check(path, installed, args.timeout))
-        except (OSError, EOFError, FormatError, ValueError, IndexError) as error:
-            print(f"atomparity: {path}: {error}", file=sys.stderr)
-            return 2
-    print(json.dumps(reports, indent=2) if args.json else "\n\n".join(map(_render, reports)))
-    passed = all(entry["ok"] for report in reports for entry in report["readers"].values())
-    return 0 if passed else 1
+        except (OSError, FormatError) as error:
+            reason = error.strerror if isinstance(error, OSError) and error.strerror else str(error)
+            reports.append({"file": path, "error": reason})
+            print(f"atomparity: {path}: {reason}", file=sys.stderr)
+    shown = reports if args.json else [report for report in reports if "error" not in report]
+    if shown:
+        print(json.dumps(shown, indent=2) if args.json else "\n\n".join(map(_render, shown)))
+    if any("error" in report for report in reports):
+        return 2
+    return 0 if all(e["ok"] for report in reports for e in report["readers"].values()) else 1
 
 
 if __name__ == "__main__":

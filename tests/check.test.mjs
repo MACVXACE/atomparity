@@ -17,6 +17,9 @@ function compare(name, text, expected) {
   assert.equal(got.residues.length, expected.file_residues, `${name}: residues in the file`);
   assert.equal(got.kept, expected.returned_atoms, `${name}: atoms ProDy returns`);
   assert.deepEqual(got.lost.map((l) => l.label), expected.lost, `${name}: residues lost`);
+  if ("fails_without_model" in expected) {
+    assert.equal(got.failsWithoutModel, expected.fails_without_model, `${name}: default call`);
+  }
 }
 
 for (const format of ["cif", "pdb"]) {
@@ -35,13 +38,46 @@ for (const format of ["cif", "pdb"]) {
   });
 }
 
-test("rejects files without atoms", () => {
-  assert.throws(() => check("hello"), /No atoms/);
-  assert.throws(() => check("_atom_site_anisotrop.id 1"), /No atoms/);
+const cif = readFileSync(new URL("a_and_b.cif", fixtures), "utf8");
+const pdb = readFileSync(new URL("a_and_b.pdb", fixtures), "utf8");
+
+test("refuses damaged files with a clear message", () => {
+  const refused = [
+    ["", /No atoms found/],
+    ["hello", /No atoms found/],
+    ["<img src=x onerror=alert(1)>", /No atoms found/],
+    [String.fromCharCode(...Array(256).keys()), /No atoms found/],
+    ["_atom_site_anisotrop.id 1", /No atoms found/],
+    ["loop_\n_atom_site.id\n1\n", /no coordinates/],
+    [cif.trimEnd().replace(/#$/, "").trimEnd().slice(0, -30), /cut short/],
+    [cif.replace("10.000", "nan"), /Atom row \d+ has no usable coordinates/],
+    [cif.replace("10.000", "Infinity"), /Atom row \d+ has no usable coordinates/],
+    [pdb.slice(0, 200), /Line 3 is cut short/],
+    [pdb.replace("  10.000", "     inf"), /Line \d+ has no usable coordinates/],
+  ];
+  for (const [text, message] of refused) assert.throws(() => check(text), message);
+});
+
+test("random damage is read or refused, never a crash", () => {
+  let seed = 20261225;
+  const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  let refused = 0;
+  for (let i = 0; i < 4000; i++) {
+    const text = i % 2 ? cif : pdb;
+    const at = random(text.length);
+    const junk = String.fromCharCode(...Array.from({ length: random(6) }, () => random(256)));
+    try {
+      check(text.slice(0, at) + junk + text.slice(at + random(60)));
+    } catch (error) {
+      assert.equal(error.constructor, Error, `${error}`); // a TypeError would be a bug
+      refused++;
+    }
+  }
+  assert.ok(refused > 100 && refused < 3900);
 });
 
 test("one-atom mmCIF, quoted names and models", () => {
-  const one = "data_X\n_atom_site.label_atom_id \"O5'\"\n_atom_site.label_alt_id B\n_atom_site.auth_seq_id 7\n#\n";
+  const one = "data_X\n_atom_site.label_atom_id \"O5'\"\n_atom_site.label_alt_id B\n_atom_site.auth_seq_id 7\n_atom_site.Cartn_x 1\n_atom_site.Cartn_y 2\n_atom_site.Cartn_z 3\n#\n";
   assert.deepEqual([check(one).atoms, check(one).residues[0].label], [1, "/7"]);
   const pdb = "ATOM      1  N  BALA A   1       0.000   0.000   0.000  1.00 10.00           N";
   assert.equal(check(`MODEL        1\n${pdb}\nENDMDL\nMODEL        2\n${pdb}\nENDMDL`).atoms, 1);

@@ -2,10 +2,12 @@
 
 Check whether a structure-file reader returns the atoms that are in your PDB or mmCIF file.
 
+**[Try it in your browser](https://macvxace.github.io/atomparity/)**, with no install. Your files stay on your computer.
+
+<!-- example:start -->
 ```console
-$ git clone https://github.com/MACVXACE/atomparity && cd atomparity
 $ curl -O https://files.rcsb.org/download/5e1n.cif
-$ uv run --extra readers atomparity 5e1n.cif
+$ atomparity 5e1n.cif
 5e1n.cif: 6066 atoms, 330 residues in model 1
   reader                 atoms  residues lost  incomplete  invented  conformers
   biopython 1.89          2450              0           0         0  one, some mixed
@@ -16,8 +18,15 @@ $ uv run --extra readers atomparity 5e1n.cif
   prody 2.6.1             1295             94          12         0  one
       lost: A/GLU11, A/LEU18, A/PHE19, A/ASP20, A/LYS21, A/ASP22 and 88 more
 ```
+<!-- example:end -->
 
-The exit code is 0 if every reader passes, 1 if one loses or invents atoms or cannot read the file, and 2 if the check could not run. `--json` prints the full result, and `-r NAME` limits the check to one reader. Each reader runs in its own process with a time limit.
+## Install
+
+```sh
+pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
+```
+
+`[readers]` installs all six libraries. Leave it out to check only the ones you already have. ProDy is compiled during installation, so it needs a C and C++ compiler and can take several minutes. Python 3.11 or later.
 
 ## What counts as a failure
 
@@ -26,9 +35,28 @@ When an atom is seen in several positions, the file stores each one as a *confor
 - **lost**: a residue has coordinates in the file, but no atom in the output
 - **incomplete**: a residue is returned, but no conformer has all its atoms
 - **invented**: the output has a coordinate that is not in the file
-- the reader raises an error or hangs
+- **cannot read**: the reader raises an error or runs out of time on a file that is valid
 
 Atoms are matched by coordinates, never by chain or residue label, because libraries name chains differently. `mixed` means a residue combines atoms from different conformers. It is reported, not failed.
+
+## In a pipeline
+
+```sh
+atomparity --strict --json -r prody structures/*.cif > report.json
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every reader returned every residue. |
+| 1 | A reader lost or invented atoms, or failed on a valid file. |
+| 2 | Something was not checked: a file is missing or damaged, or the command is wrong. Takes priority over 1. |
+
+- One damaged file does not stop the others. It appears in the JSON as `{"file": ..., "error": ...}`.
+- A reader that is not installed is skipped with a note. `--strict` makes that exit code 2.
+- The JSON is the same on every run for the same files and versions.
+- Each reader runs in its own process, limited to 60 seconds per file (`--timeout`). If it runs out of time it gets one more try, because the first import after installation can be slow.
+
+In the JSON, each file has `atoms`, `residues` and `readers`. Each reader has `ok`, `version`, `error`, `lost` and `partial` (lists such as `A/GLU11`), `invented`, `mixed` and `returned_atoms`.
 
 ## Results
 
@@ -49,11 +77,11 @@ Atoms are matched by coordinates, never by chain or residue label, because libra
 - **LigandMPNN's test lists.** Its own parser, which uses ProDy's default, lost one sulfate ion across 468 entries, and nothing else.
 <!-- results:end -->
 
-[PROTOCOL.md](PROTOCOL.md) has the rules. It was committed before the main run, and later additions are marked as such.
+[PROTOCOL.md](https://github.com/MACVXACE/atomparity/blob/master/PROTOCOL.md) has the rules. It was committed before the main run, and later additions are marked as such.
 
 ## Reading these files with ProDy
 
-[`examples/prody_one_conformer.py`](examples/prody_one_conformer.py) keeps the most occupied conformer of each residue. It passes atomparity on every sampled file where ProDy's default lost or truncated a residue, in both formats.
+[`prody_one_conformer.py`](https://github.com/MACVXACE/atomparity/blob/master/examples/prody_one_conformer.py) keeps the most occupied conformer of each residue. It passes atomparity on every sampled file where ProDy's default lost or truncated a residue, in both formats.
 
 ProDy's default is documented: `altloc="A"` reads conformer A only. The loss happens when a residue has no conformer A.
 
@@ -62,18 +90,19 @@ ProDy's default is documented: `altloc="A"` reads conformer A only. The loss hap
 - The results describe default settings at the versions shown. Most of these libraries have options that change what they return.
 - Only model 1 is compared, and only atom positions. Bonds, charges, sequences and assemblies are not checked.
 - Two atoms at the same coordinate count as found together, so a loss there would be missed.
+- A PDB file that is cut off between two lines looks complete, so the missing part is not noticed.
 - The random sample covers entries that RCSB lists at 50,000 deposited atoms or fewer.
 
 ## Reproduce
 
 ```sh
+git clone https://github.com/MACVXACE/atomparity && cd atomparity
 uv sync --all-extras
-uv run pytest -n 2                     # unit, property and command-line tests
-uv run python study/cases.py prody          # minimal files, one feature each
+uv run pytest -n 2                     # Python tests
+node --test tests/check.test.mjs       # the web page's rule against ProDy's recorded output
+uv run python study/cases.py prody     # minimal files, one feature each
 ```
 
-`node --test tests/check.test.mjs` compares the web page's rule with ProDy's recorded output on the small files in `tests/fixtures`, and on the whole random sample if you have downloaded it. The Python tests check that record against live ProDy.
-
-`study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`.
+`study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`. The JavaScript test then covers the whole random sample too.
 
 Structure data comes from the Protein Data Bank (CC0). MIT licence.

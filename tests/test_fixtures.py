@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import prody
 import pytest
 
 from atomparity.compare import judge
@@ -23,6 +24,11 @@ def record(path: Path) -> dict[str, Any]:
             raise
         coords = []
     verdict = judge(read(path), coords)
+    try:
+        (prody.parseMMCIF if path.suffix == ".cif" else prody.parsePDB)(str(path))
+        fails = False
+    except ValueError:
+        fails = True
     return {
         "prody": version("prody"),
         "file_atoms": verdict.file_atoms,
@@ -31,6 +37,7 @@ def record(path: Path) -> dict[str, Any]:
         "lost": verdict.lost,
         "lost_polymer": verdict.lost_polymer,
         "partial": verdict.partial,
+        "fails_without_model": fails,
     }
 
 
@@ -53,6 +60,7 @@ def test_fixtures_cover_every_outcome() -> None:
         assert any(e["partial"] for e in entries)
         assert any(e["returned_atoms"] == e["file_atoms"] for e in entries)
         assert any(not e["lost"] and e["returned_atoms"] < e["file_atoms"] for e in entries)
+    assert {e["fails_without_model"] for e in RECORDED.values()} == {True, False}
     # with no blank or "A" label anywhere, the two formats behave differently
     assert RECORDED["nothing_blank_or_a.pdb"]["returned_atoms"] == 0
     assert RECORDED["nothing_blank_or_a.cif"]["returned_atoms"] > 0

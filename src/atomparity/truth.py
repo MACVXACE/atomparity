@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import re
+import zlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
@@ -31,20 +32,44 @@ def milli(value: float) -> int:
     return round(value * 1000)
 
 
+def _coord(x: str, y: str, z: str, where: str, index: int) -> Coord:
+    try:
+        return milli(float(x)), milli(float(y)), milli(float(z))
+    except (ValueError, OverflowError):  # text, "nan" or "inf"
+        raise FormatError(f"{where} {index} has no usable coordinates") from None
+
+
+def file_format(path: str | Path) -> str:
+    """Return "cif" or "pdb", judged by the file name."""
+    name = Path(path).name.lower().removesuffix(".gz")
+    if name.endswith((".cif", ".mmcif")):
+        return "cif"
+    if name.endswith((".pdb", ".ent")):
+        return "pdb"
+    raise FormatError("unknown file type (expected .cif, .mmcif, .pdb or .ent, optionally .gz)")
+
+
+def load(path: str | Path) -> bytes:
+    """Return the file's content, decompressed if its name ends in .gz."""
+    data = Path(path).read_bytes()
+    if not str(path).lower().endswith(".gz"):
+        return data
+    try:
+        return gzip.decompress(data)
+    except (EOFError, zlib.error, gzip.BadGzipFile):
+        raise FormatError("damaged or incomplete gzip file") from None
+
+
 def read(path: str | Path) -> list[Row]:
-    path = Path(path)
-    opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", encoding="utf-8", errors="replace") as handle:
-        lines = handle.read().splitlines()
-    stem = path.name.removesuffix(".gz").lower()
-    if stem.endswith((".cif", ".mmcif")):
-        rows = _read_cif(lines)
-    elif stem.endswith((".pdb", ".ent")):
-        rows = _read_pdb(lines)
-    else:
-        raise FormatError(f"unknown extension: {path.name} (expected .cif, .mmcif, .pdb or .ent)")
+    kind = file_format(path)
+    return parse(load(path).decode("utf-8", errors="replace"), kind)
+
+
+def parse(text: str, kind: str) -> list[Row]:
+    lines = text.splitlines()
+    rows = _read_cif(lines) if kind == "cif" else _read_pdb(lines)
     if not rows:
-        raise FormatError(f"no atoms found in {path.name}")
+        raise FormatError("no atoms found")
     return rows
 
 
@@ -124,7 +149,7 @@ def _read_cif(lines: list[str]) -> list[Row]:
 
     out: list[Row] = []
     first: str | None = None
-    for row in rows:
+    for index, row in enumerate(rows, 1):
         current = get(row, model)
         if first is None:
             first = current
@@ -136,7 +161,7 @@ def _read_cif(lines: list[str]) -> list[Row]:
                 get(row, alt),
                 get(row, comp),
                 get(row, name),
-                (milli(float(row[x])), milli(float(row[y])), milli(float(row[z]))),
+                _coord(row[x], row[y], row[z], "atom row", index),
                 bool(get(row, position)),
             )
         )
@@ -145,11 +170,13 @@ def _read_cif(lines: list[str]) -> list[Row]:
 
 def _read_pdb(lines: list[str]) -> list[Row]:
     out: list[Row] = []
-    for line in lines:
+    for index, line in enumerate(lines, 1):
         if line.startswith("ENDMDL"):
             break
         if not line.startswith(("ATOM  ", "HETATM")):
             continue
+        if len(line) < 54:
+            raise FormatError(f"line {index} is cut short")
         chain = line[21].strip()
         out.append(
             Row(
@@ -157,7 +184,7 @@ def _read_pdb(lines: list[str]) -> list[Row]:
                 line[16].strip(),
                 line[17:20].strip(),
                 line[12:16].strip(),
-                (milli(float(line[30:38])), milli(float(line[38:46])), milli(float(line[46:54]))),
+                _coord(line[30:38], line[38:46], line[46:54], "line", index),
                 line.startswith("ATOM"),
             )
         )

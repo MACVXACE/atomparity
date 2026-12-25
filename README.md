@@ -23,7 +23,7 @@ $ atomparity 5e1n.cif
 ## Install
 
 ```sh
-pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
+pip install "atomparity[readers]==0.2.0"
 ```
 
 `[readers]` installs all six libraries. Leave it out to check only the ones you already have. ProDy is compiled during installation, so it needs a C and C++ compiler and can take several minutes. Python 3.11 or later.

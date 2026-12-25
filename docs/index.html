@@ -127,7 +127,7 @@ def parse(path: str) -&gt; prody.Atomic:
 <p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. Its own parser was run on the 468 entries in its published test lists that have a PDB-format file. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
 
 <h2>Check your own files</h2>
-<pre tabindex="0">pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
+<pre tabindex="0">pip install "atomparity[readers]==0.2.0"
 atomparity your_structure.cif</pre>
 <p>It runs all six libraries. The exit code says whether one lost atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol and all results.</p>
 </main>

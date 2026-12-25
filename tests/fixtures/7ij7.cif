@@ -1,0 +1,116 @@
+data_7IJ7
+#
+loop_
+_atom_site.group_PDB 
+_atom_site.id 
+_atom_site.type_symbol 
+_atom_site.label_atom_id 
+_atom_site.label_alt_id 
+_atom_site.label_comp_id 
+_atom_site.label_asym_id 
+_atom_site.label_entity_id 
+_atom_site.label_seq_id 
+_atom_site.pdbx_PDB_ins_code 
+_atom_site.Cartn_x 
+_atom_site.Cartn_y 
+_atom_site.Cartn_z 
+_atom_site.occupancy 
+_atom_site.B_iso_or_equiv 
+_atom_site.pdbx_formal_charge 
+_atom_site.auth_seq_id 
+_atom_site.auth_comp_id 
+_atom_site.auth_asym_id 
+_atom_site.auth_atom_id 
+_atom_site.pdbx_PDB_model_num 
+ATOM   1    N N    A VAL   A 1 3   ? -28.230 -24.693 23.189  0.28 45.13 ?  3   VAL   A N    1 
+ATOM   2    N N    B VAL   A 1 3   ? -28.623 -25.016 23.038  0.72 47.58 ?  3   VAL   A N    1 
+ATOM   3    C CA   A VAL   A 1 3   ? -29.316 -25.652 23.352  0.28 44.94 ?  3   VAL   A CA   1 
+ATOM   4    C CA   B VAL   A 1 3   ? -29.701 -25.983 23.207  0.72 47.32 ?  3   VAL   A CA   1 
+ATOM   5    C C    A VAL   A 1 3   ? -30.653 -24.992 23.033  0.28 43.81 ?  3   VAL   A C    1 
+ATOM   6    C C    B VAL   A 1 3   ? -31.036 -25.340 22.835  0.72 45.85 ?  3   VAL   A C    1 
+ATOM   7    O O    A VAL   A 1 3   ? -30.968 -23.927 23.566  0.28 44.27 ?  3   VAL   A O    1 
+ATOM   8    O O    B VAL   A 1 3   ? -31.264 -24.163 23.115  0.72 46.51 ?  3   VAL   A O    1 
+ATOM   9    C CB   A VAL   A 1 3   ? -29.319 -26.257 24.770  0.28 45.66 ?  3   VAL   A CB   1 
+ATOM   10   C CB   B VAL   A 1 3   ? -29.721 -26.551 24.644  0.72 48.24 ?  3   VAL   A CB   1 
+ATOM   11   C CG1  A VAL   A 1 3   ? -30.453 -27.263 24.917  0.28 45.87 ?  3   VAL   A CG1  1 
+ATOM   12   C CG1  B VAL   A 1 3   ? -30.785 -27.629 24.780  0.72 48.52 ?  3   VAL   A CG1  1 
+ATOM   13   C CG2  A VAL   A 1 3   ? -27.977 -26.909 25.076  0.28 45.87 ?  3   VAL   A CG2  1 
+ATOM   14   C CG2  B VAL   A 1 3   ? -28.350 -27.103 25.020  0.72 48.53 ?  3   VAL   A CG2  1 
+ATOM   15   H HA   A VAL   A 1 3   ? -29.187 -26.378 22.726  0.28 53.95 ?  3   VAL   A HA   1 
+ATOM   16   H HA   B VAL   A 1 3   ? -29.549 -26.726 22.606  0.72 56.80 ?  3   VAL   A HA   1 
+ATOM   17   H HB   A VAL   A 1 3   ? -29.460 -25.549 25.418  0.28 54.81 ?  3   VAL   A HB   1 
+ATOM   18   H HB   B VAL   A 1 3   ? -29.935 -25.838 25.265  0.72 57.91 ?  3   VAL   A HB   1 
+ATOM   19   H HG11 A VAL   A 1 3   ? -30.324 -27.766 25.736  0.28 55.06 ?  3   VAL   A HG11 1 
+ATOM   20   H HG11 B VAL   A 1 3   ? -30.699 -28.049 25.651  0.72 58.24 ?  3   VAL   A HG11 1 
+ATOM   21   H HG12 A VAL   A 1 3   ? -31.297 -26.787 24.953  0.28 55.06 ?  3   VAL   A HG12 1 
+ATOM   22   H HG12 B VAL   A 1 3   ? -31.660 -27.223 24.694  0.72 58.24 ?  3   VAL   A HG12 1 
+ATOM   23   H HG13 A VAL   A 1 3   ? -30.442 -27.864 24.156  0.28 55.06 ?  3   VAL   A HG13 1 
+ATOM   24   H HG13 B VAL   A 1 3   ? -30.654 -28.290 24.082  0.72 58.24 ?  3   VAL   A HG13 1 
+ATOM   25   H HG21 A VAL   A 1 3   ? -28.028 -27.343 25.943  0.28 55.07 ?  3   VAL   A HG21 1 
+ATOM   26   H HG21 B VAL   A 1 3   ? -28.414 -27.550 25.879  0.72 58.25 ?  3   VAL   A HG21 1 
+ATOM   27   H HG22 A VAL   A 1 3   ? -27.782 -27.566 24.390  0.28 55.07 ?  3   VAL   A HG22 1 
+ATOM   28   H HG22 B VAL   A 1 3   ? -28.067 -27.734 24.339  0.72 58.25 ?  3   VAL   A HG22 1 
+ATOM   29   H HG23 A VAL   A 1 3   ? -27.288 -26.227 25.088  0.28 55.07 ?  3   VAL   A HG23 1 
+ATOM   30   H HG23 B VAL   A 1 3   ? -27.717 -26.370 25.075  0.72 58.25 ?  3   VAL   A HG23 1 
+ATOM   899  N N    . PRO   A 1 32  ? -41.273 -21.673 17.850  1.00 14.08 ?  32  PRO   A N    1 
+ATOM   900  C CA   . PRO   A 1 32  ? -39.928 -21.198 17.524  1.00 13.89 ?  32  PRO   A CA   1 
+ATOM   901  C C    . PRO   A 1 32  ? -39.909 -19.694 17.326  1.00 13.90 ?  32  PRO   A C    1 
+ATOM   902  O O    . PRO   A 1 32  ? -40.941 -19.045 17.137  1.00 13.92 ?  32  PRO   A O    1 
+ATOM   903  C CB   . PRO   A 1 32  ? -39.622 -21.920 16.208  1.00 14.09 ?  32  PRO   A CB   1 
+ATOM   904  C CG   . PRO   A 1 32  ? -40.951 -22.020 15.554  1.00 13.37 ?  32  PRO   A CG   1 
+ATOM   905  C CD   . PRO   A 1 32  ? -41.891 -22.353 16.698  1.00 13.15 ?  32  PRO   A CD   1 
+ATOM   906  H HA   . PRO   A 1 32  ? -39.299 -21.451 18.214  1.00 16.69 ?  32  PRO   A HA   1 
+ATOM   907  H HB2  . PRO   A 1 32  ? -39.002 -21.389 15.682  1.00 16.92 ?  32  PRO   A HB2  1 
+ATOM   908  H HB3  . PRO   A 1 32  ? -39.253 -22.798 16.398  1.00 16.92 ?  32  PRO   A HB3  1 
+ATOM   909  H HG2  . PRO   A 1 32  ? -41.173 -21.167 15.149  1.00 16.06 ?  32  PRO   A HG2  1 
+ATOM   910  H HG3  . PRO   A 1 32  ? -40.931 -22.727 14.895  1.00 16.06 ?  32  PRO   A HG3  1 
+ATOM   911  H HD2  . PRO   A 1 32  ? -42.772 -21.989 16.503  1.00 15.79 ?  32  PRO   A HD2  1 
+ATOM   912  H HD3  . PRO   A 1 32  ? -41.918 -23.306 16.834  1.00 15.79 ?  32  PRO   A HD3  1 
+HETATM 6832 S S    B DMS   C 2 .   ? -47.895 -35.370 8.129   0.72 22.98 ?  301 DMS   A S    1 
+HETATM 6833 O O    B DMS   C 2 .   ? -49.082 -35.306 9.064   0.72 23.84 ?  301 DMS   A O    1 
+HETATM 6834 C C1   B DMS   C 2 .   ? -48.010 -36.975 7.249   0.72 23.04 ?  301 DMS   A C1   1 
+HETATM 6835 C C2   B DMS   C 2 .   ? -46.439 -35.704 9.182   0.72 22.48 ?  301 DMS   A C2   1 
+HETATM 6836 H H11  B DMS   C 2 .   ? -47.778 -37.715 7.944   0.72 27.67 ?  301 DMS   A H11  1 
+HETATM 6837 H H12  B DMS   C 2 .   ? -48.978 -37.078 6.877   0.72 27.67 ?  301 DMS   A H12  1 
+HETATM 6838 H H13  B DMS   C 2 .   ? -47.304 -36.916 6.485   0.72 27.67 ?  301 DMS   A H13  1 
+HETATM 6839 H H21  B DMS   C 2 .   ? -46.551 -36.666 9.554   0.72 26.99 ?  301 DMS   A H21  1 
+HETATM 6840 H H22  B DMS   C 2 .   ? -46.440 -34.985 9.945   0.72 26.99 ?  301 DMS   A H22  1 
+HETATM 6841 H H23  B DMS   C 2 .   ? -45.629 -35.604 8.549   0.72 26.99 ?  301 DMS   A H23  1 
+HETATM 6842 N N1   B A1AKG D 3 .   ? -44.607 -29.436 4.460   0.72 8.76  ?  302 A1AKG A N1   1 
+HETATM 6843 N N3   B A1AKG D 3 .   ? -47.943 -28.670 6.587   0.72 8.83  ?  302 A1AKG A N3   1 
+HETATM 6844 C C4   B A1AKG D 3 .   ? -45.794 -29.227 3.838   0.72 8.69  ?  302 A1AKG A C4   1 
+HETATM 6845 C C5   B A1AKG D 3 .   ? -44.559 -29.342 5.777   0.72 8.78  ?  302 A1AKG A C5   1 
+HETATM 6846 C C6   B A1AKG D 3 .   ? -46.734 -28.911 5.992   0.72 8.37  ?  302 A1AKG A C6   1 
+HETATM 6847 C C7   B A1AKG D 3 .   ? -48.908 -28.552 5.611   0.72 9.16  ?  302 A1AKG A C7   1 
+HETATM 6848 C C8   B A1AKG D 3 .   ? -48.350 -28.728 4.380   0.72 9.10  ?  302 A1AKG A C8   1 
+HETATM 6849 C C10  B A1AKG D 3 .   ? -45.962 -32.038 0.526   0.72 9.02  ?  302 A1AKG A C10  1 
+HETATM 6850 C C13  B A1AKG D 3 .   ? -47.865 -33.322 1.327   0.72 10.30 ?  302 A1AKG A C13  1 
+HETATM 6851 O O2   B A1AKG D 3 .   ? -46.778 -29.074 1.675   0.72 9.66  ?  302 A1AKG A O2   1 
+HETATM 6852 C C3   B A1AKG D 3 .   ? -45.870 -29.477 2.388   0.72 9.31  ?  302 A1AKG A C3   1 
+HETATM 6853 C C9   B A1AKG D 3 .   ? -46.950 -28.965 4.609   0.72 8.62  ?  302 A1AKG A C9   1 
+HETATM 6854 N N2   B A1AKG D 3 .   ? -45.557 -29.100 6.624   0.72 8.95  ?  302 A1AKG A N2   1 
+HETATM 6855 N N    B A1AKG D 3 .   ? -44.940 -30.374 2.001   0.72 9.59  ?  302 A1AKG A N    1 
+HETATM 6856 C C2   B A1AKG D 3 .   ? -44.846 -30.994 0.688   0.72 9.63  ?  302 A1AKG A C2   1 
+HETATM 6857 C C1   B A1AKG D 3 .   ? -43.469 -31.667 0.584   0.72 10.62 ?  302 A1AKG A C1   1 
+HETATM 6858 C C    B A1AKG D 3 .   ? -43.200 -32.532 1.812   0.72 10.85 ?  302 A1AKG A C    1 
+HETATM 6859 O O1   B A1AKG D 3 .   ? -42.724 -31.943 2.802   0.72 9.91  ?  302 A1AKG A O1   1 
+HETATM 6860 O O    B A1AKG D 3 .   ? -43.493 -33.744 1.747   0.72 11.65 ?  302 A1AKG A O    1 
+HETATM 6861 C C14  B A1AKG D 3 .   ? -46.879 -32.346 1.557   0.72 9.36  ?  302 A1AKG A C14  1 
+HETATM 6862 N N4   B A1AKG D 3 .   ? -47.972 -33.994 0.173   0.72 11.15 ?  302 A1AKG A N4   1 
+HETATM 6863 C C12  B A1AKG D 3 .   ? -47.103 -33.708 -0.812  0.72 10.91 ?  302 A1AKG A C12  1 
+HETATM 6864 C C11  B A1AKG D 3 .   ? -46.076 -32.753 -0.677  0.72 9.70  ?  302 A1AKG A C11  1 
+HETATM 6865 H H1   B A1AKG D 3 .   ? -48.123 -28.501 7.563   0.72 10.62 ?  302 A1AKG A H1   1 
+HETATM 6866 H H6   B A1AKG D 3 .   ? -43.579 -29.473 6.218   0.72 10.55 ?  302 A1AKG A H6   1 
+HETATM 6867 H H7   B A1AKG D 3 .   ? -49.939 -28.326 5.871   0.72 11.01 ?  302 A1AKG A H7   1 
+HETATM 6868 H H8   B A1AKG D 3 .   ? -48.865 -28.757 3.429   0.72 10.94 ?  302 A1AKG A H8   1 
+HETATM 6869 H H11  B A1AKG D 3 .   ? -48.577 -33.572 2.092   0.72 12.37 ?  302 A1AKG A H11  1 
+HETATM 6870 H H5   B A1AKG D 3 .   ? -44.329 -30.736 2.708   0.72 11.53 ?  302 A1AKG A H5   1 
+HETATM 6871 H H    B A1AKG D 3 .   ? -44.939 -30.212 -0.082  0.72 11.57 ?  302 A1AKG A H    1 
+HETATM 6872 H H3   B A1AKG D 3 .   ? -43.417 -32.291 -0.310  0.72 12.76 ?  302 A1AKG A H3   1 
+HETATM 6873 H H4   B A1AKG D 3 .   ? -42.681 -30.922 0.498   0.72 12.76 ?  302 A1AKG A H4   1 
+HETATM 6874 H H12  B A1AKG D 3 .   ? -46.838 -31.831 2.506   0.72 11.24 ?  302 A1AKG A H12  1 
+HETATM 6875 H H10  B A1AKG D 3 .   ? -47.202 -34.266 -1.735  0.72 13.11 ?  302 A1AKG A H10  1 
+HETATM 6876 H H9   B A1AKG D 3 .   ? -45.398 -32.554 -1.496  0.72 11.66 ?  302 A1AKG A H9   1 
+HETATM 6877 O O    . HOH   E 4 .   ? -39.668 -30.884 17.891  1.00 23.58 ?  401 HOH   A O    1 
+HETATM 6882 O O    B HOH   E 4 .   ? -50.781 -33.412 9.615   0.72 24.95 ?  406 HOH   A O    1 
+#

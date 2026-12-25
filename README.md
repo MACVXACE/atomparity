@@ -72,6 +72,8 @@ uv run pytest -n 2                     # unit, property and command-line tests
 uv run python study/cases.py prody          # minimal files, one feature each
 ```
 
-`study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`. `node --test tests/check.test.mjs` compares the web page's rule with ProDy's recorded output.
+`node --test tests/check.test.mjs` compares the web page's rule with ProDy's recorded output on the small files in `tests/fixtures`, and on the whole random sample if you have downloaded it. The Python tests check that record against live ProDy.
+
+`study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`.
 
 Structure data comes from the Protein Data Bank (CC0). MIT licence.

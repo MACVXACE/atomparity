@@ -27,9 +27,9 @@ function* cifRows(lines) {
     column[parts[0].slice(11).toLowerCase()] = width++;
     single = single.concat(parts.slice(1));
   }
+  const raw = (row, name) => (name in column ? row[column[name]] : ".");
   const pick = (row, ...names) => {
-    const name = names.find((n) => n in column);
-    const value = name === undefined ? "" : row[column[name]];
+    const value = raw(row, names.find((n) => n in column));
     return value === "." || value === "?" ? "" : value;
   };
   const make = (row) => ({
@@ -38,7 +38,7 @@ function* cifRows(lines) {
     chain: pick(row, "auth_asym_id", "label_asym_id"),
     number: pick(row, "auth_seq_id", "label_seq_id"),
     icode: pick(row, "pdbx_pdb_ins_code"),
-    alt: pick(row, "label_alt_id"),
+    alt: raw(row, "label_alt_id").replace(/^\.$/, ""), // ProDy reads "?" as a label
     comp: pick(row, "label_comp_id", "auth_comp_id"),
     polymer: pick(row, "label_seq_id") !== "",
   });
@@ -75,8 +75,10 @@ function* pdbRows(lines) {
 
 export function check(text) {
   const lines = text.split(/\r?\n/);
-  const rows = lines.some((l) => /^_atom_site\./i.test(l)) ? cifRows(lines) : pdbRows(lines);
+  const cif = lines.some((l) => /^_atom_site\./i.test(l));
+  const rows = cif ? cifRows(lines) : pdbRows(lines);
   const residues = new Map();
+  const atomsWith = new Map();
   let atoms = 0;
   let model;
   for (const row of rows) {
@@ -92,9 +94,16 @@ export function check(text) {
       residues.set(key, residue);
     }
     residue.alts.add(row.alt);
+    atomsWith.set(row.alt, (atomsWith.get(row.alt) ?? 0) + 1);
   }
   if (!atoms) throw new Error("No atoms found. Use a .cif, .mmcif, .pdb or .ent file.");
-  const all = [...residues.values()].map((r) => ({ ...r, alts: [...r.alts].sort().join("") }));
-  const lost = [...residues.values()].filter((r) => !r.alts.has("") && !r.alts.has("A"));
-  return { atoms, residues: all, lost: lost.map((r) => ({ ...r, alts: [...r.alts].sort().join("") })) };
+  // In mmCIF, if no atom is unlabelled or "A", ProDy keeps the label of the first atom instead.
+  const usual = atomsWith.has("") || atomsWith.has("A");
+  const keeps = new Set(usual || !cif ? ["", "A"] : [atomsWith.keys().next().value]);
+  const kept = [...atomsWith].reduce((n, [alt, count]) => n + (keeps.has(alt) ? count : 0), 0);
+  const list = [...residues.values()];
+  const lost = list
+    .filter((r) => ![...r.alts].some((alt) => keeps.has(alt)))
+    .map((r) => ({ ...r, alts: [...r.alts].sort().join("") }));
+  return { atoms, kept, residues: list, lost };
 }

@@ -1,0 +1,51 @@
+data_4LLP
+#
+loop_
+_atom_site.group_PDB 
+_atom_site.id 
+_atom_site.type_symbol 
+_atom_site.label_atom_id 
+_atom_site.label_alt_id 
+_atom_site.label_comp_id 
+_atom_site.label_asym_id 
+_atom_site.label_entity_id 
+_atom_site.label_seq_id 
+_atom_site.pdbx_PDB_ins_code 
+_atom_site.Cartn_x 
+_atom_site.Cartn_y 
+_atom_site.Cartn_z 
+_atom_site.occupancy 
+_atom_site.B_iso_or_equiv 
+_atom_site.pdbx_formal_charge 
+_atom_site.auth_seq_id 
+_atom_site.auth_comp_id 
+_atom_site.auth_asym_id 
+_atom_site.auth_atom_id 
+_atom_site.pdbx_PDB_model_num 
+ATOM   1    N  N   . ALA A 1 2   ? 29.370  3.141   43.723 1.00 60.19  ? 446  ALA A N   1 
+ATOM   2    C  CA  . ALA A 1 2   ? 29.714  1.687   43.696 1.00 60.14  ? 446  ALA A CA  1 
+ATOM   3    C  C   . ALA A 1 2   ? 30.048  1.142   45.092 1.00 59.85  ? 446  ALA A C   1 
+ATOM   4    O  O   . ALA A 1 2   ? 31.174  1.318   45.582 1.00 60.44  ? 446  ALA A O   1 
+ATOM   5    C  CB  . ALA A 1 2   ? 30.874  1.428   42.717 1.00 60.28  ? 446  ALA A CB  1 
+ATOM   190  N  N   . ILE A 1 28  ? 3.762   12.227  67.760 1.00 32.60  ? 472  ILE A N   1 
+ATOM   191  C  CA  . ILE A 1 28  ? 4.198   11.167  66.844 1.00 32.38  ? 472  ILE A CA  1 
+ATOM   192  C  C   . ILE A 1 28  ? 3.104   10.132  66.545 1.00 32.16  ? 472  ILE A C   1 
+ATOM   193  O  O   . ILE A 1 28  ? 3.166   9.429   65.521 1.00 30.02  ? 472  ILE A O   1 
+ATOM   194  C  CB  . ILE A 1 28  ? 5.503   10.486  67.354 1.00 32.20  ? 472  ILE A CB  1 
+ATOM   195  C  CG1 A ILE A 1 28  ? 6.147   9.660   66.247 0.60 32.65  ? 472  ILE A CG1 1 
+ATOM   196  C  CG1 B ILE A 1 28  ? 6.624   11.519  67.441 0.40 32.76  ? 472  ILE A CG1 1 
+ATOM   197  C  CG2 A ILE A 1 28  ? 5.215   9.621   68.599 0.60 32.82  ? 472  ILE A CG2 1 
+ATOM   198  C  CG2 B ILE A 1 28  ? 5.946   9.357   66.437 0.40 32.48  ? 472  ILE A CG2 1 
+ATOM   199  C  CD1 A ILE A 1 28  ? 7.518   9.167   66.583 0.60 32.43  ? 472  ILE A CD1 1 
+ATOM   200  C  CD1 B ILE A 1 28  ? 7.973   10.923  67.690 0.40 32.91  ? 472  ILE A CD1 1 
+HETATM 5071 C  C1  B 4ZE D 2 .   ? 4.191   12.705  41.089 0.50 59.06  ? 802  4ZE A C1  1 
+HETATM 5072 C  C2  B 4ZE D 2 .   ? 3.996   12.912  42.573 0.50 59.36  ? 802  4ZE A C2  1 
+HETATM 5073 C  C3  B 4ZE D 2 .   ? 3.378   14.070  43.037 0.50 59.18  ? 802  4ZE A C3  1 
+HETATM 5074 C  C4  B 4ZE D 2 .   ? 3.186   14.277  44.401 0.50 59.11  ? 802  4ZE A C4  1 
+HETATM 5075 N  N5  B 4ZE D 2 .   ? 2.591   15.391  44.852 0.50 58.02  ? 802  4ZE A N5  1 
+HETATM 5076 C  C6  B 4ZE D 2 .   ? 3.613   13.321  45.317 0.50 58.92  ? 802  4ZE A C6  1 
+HETATM 5077 C  C7  B 4ZE D 2 .   ? 4.234   12.166  44.855 0.50 59.60  ? 802  4ZE A C7  1 
+HETATM 5078 C  C8  B 4ZE D 2 .   ? 4.425   11.957  43.491 0.50 59.98  ? 802  4ZE A C8  1 
+HETATM 5079 O  O9  B 4ZE D 2 .   ? 5.020   10.834  43.081 0.50 60.49  ? 802  4ZE A O9  1 
+HETATM 5084 O  O   . HOH I 4 .   ? 18.718  8.143   47.771 1.00 24.90  ? 901  HOH A O   1 
+#

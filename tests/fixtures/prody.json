@@ -1,0 +1,488 @@
+{
+ "7ij7.cif": {
+  "about": "cut from PDB entry 7IJ7; fragment screen: the ligand under study is lost",
+  "prody": "2.6.1",
+  "file_atoms": 91,
+  "file_residues": 6,
+  "returned_atoms": 30,
+  "lost": [
+   "A/DMS301",
+   "A/A1AKG302",
+   "A/HOH406"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "4llp.cif": {
+  "about": "cut from PDB entry 4LLP; a ligand is lost",
+  "prody": "2.6.1",
+  "file_atoms": 26,
+  "file_residues": 4,
+  "returned_atoms": 14,
+  "lost": [
+   "A/4ZE802"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "4llp.pdb": {
+  "about": "cut from PDB entry 4LLP; a ligand is lost",
+  "prody": "2.6.1",
+  "file_atoms": 26,
+  "file_residues": 4,
+  "returned_atoms": 14,
+  "lost": [
+   "A/4ZE802"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "5e1n.cif": {
+  "about": "cut from PDB entry 5E1N; protein residues are lost",
+  "prody": "2.6.1",
+  "file_atoms": 204,
+  "file_residues": 8,
+  "returned_atoms": 38,
+  "lost": [
+   "A/GLU11",
+   "A/LEU18",
+   "A/PHE19",
+   "A/HOH412"
+  ],
+  "lost_polymer": 3,
+  "partial": [
+   "A/GLU14"
+  ]
+ },
+ "5e1n.pdb": {
+  "about": "cut from PDB entry 5E1N; protein residues are lost",
+  "prody": "2.6.1",
+  "file_atoms": 204,
+  "file_residues": 8,
+  "returned_atoms": 38,
+  "lost": [
+   "A/GLU11",
+   "A/LEU18",
+   "A/PHE19",
+   "A/HOH412"
+  ],
+  "lost_polymer": 3,
+  "partial": [
+   "A/GLU14"
+  ]
+ },
+ "3nir.cif": {
+  "about": "cut from PDB entry 3NIR; only water is lost",
+  "prody": "2.6.1",
+  "file_atoms": 44,
+  "file_residues": 4,
+  "returned_atoms": 27,
+  "lost": [
+   "A/HOH3081"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "3nir.pdb": {
+  "about": "cut from PDB entry 3NIR; only water is lost",
+  "prody": "2.6.1",
+  "file_atoms": 44,
+  "file_residues": 4,
+  "returned_atoms": 27,
+  "lost": [
+   "A/HOH3081"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "6dpp.cif": {
+  "about": "cut from PDB entry 6DPP; ions are lost and nucleotides are incomplete",
+  "prody": "2.6.1",
+  "file_atoms": 57,
+  "file_residues": 8,
+  "returned_atoms": 31,
+  "lost": [
+   "A/RB203",
+   "A/RB204",
+   "b/RB101",
+   "A/HOH308"
+  ],
+  "lost_polymer": 0,
+  "partial": [
+   "B/U4"
+  ]
+ },
+ "6dpp.pdb": {
+  "about": "cut from PDB entry 6DPP; ions are lost and nucleotides are incomplete",
+  "prody": "2.6.1",
+  "file_atoms": 57,
+  "file_residues": 8,
+  "returned_atoms": 31,
+  "lost": [
+   "A/RB203",
+   "A/RB204",
+   "b/RB101",
+   "A/HOH308"
+  ],
+  "lost_polymer": 0,
+  "partial": [
+   "B/U4"
+  ]
+ },
+ "4fbi.cif": {
+  "about": "cut from PDB entry 4FBI; a residue is incomplete",
+  "prody": "2.6.1",
+  "file_atoms": 29,
+  "file_residues": 4,
+  "returned_atoms": 18,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [
+   "A/SER7"
+  ]
+ },
+ "4fbi.pdb": {
+  "about": "cut from PDB entry 4FBI; a residue is incomplete",
+  "prody": "2.6.1",
+  "file_atoms": 29,
+  "file_residues": 4,
+  "returned_atoms": 18,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [
+   "A/SER7"
+  ]
+ },
+ "1ejg.cif": {
+  "about": "cut from PDB entry 1EJG; two residue types at one position, nothing lost",
+  "prody": "2.6.1",
+  "file_atoms": 40,
+  "file_residues": 2,
+  "returned_atoms": 26,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "1ejg.pdb": {
+  "about": "cut from PDB entry 1EJG; two residue types at one position, nothing lost",
+  "prody": "2.6.1",
+  "file_atoms": 40,
+  "file_residues": 2,
+  "returned_atoms": 26,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "4hhb.cif": {
+  "about": "cut from PDB entry 4HHB; no alternatives, nothing lost",
+  "prody": "2.6.1",
+  "file_atoms": 8,
+  "file_residues": 2,
+  "returned_atoms": 8,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "4hhb.pdb": {
+  "about": "cut from PDB entry 4HHB; no alternatives, nothing lost",
+  "prody": "2.6.1",
+  "file_atoms": 8,
+  "file_residues": 2,
+  "returned_atoms": 8,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "ordered.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "ordered.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "a_and_b.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "a_and_b.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "b_and_c.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "b_and_c.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "only_b.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "only_b.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "digits_and_lower_case.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 12,
+  "file_residues": 3,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2",
+   "A/ALA3"
+  ],
+  "lost_polymer": 2,
+  "partial": []
+ },
+ "digits_and_lower_case.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 12,
+  "file_residues": 3,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2",
+   "A/ALA3"
+  ],
+  "lost_polymer": 2,
+  "partial": []
+ },
+ "side_chain_without_a.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 8,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [
+   "A/ALA2"
+  ]
+ },
+ "side_chain_without_a.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 8,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [
+   "A/ALA2"
+  ]
+ },
+ "water_only.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 5,
+  "file_residues": 3,
+  "returned_atoms": 4,
+  "lost": [
+   "A/HOH102"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "water_only.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 5,
+  "file_residues": 3,
+  "returned_atoms": 4,
+  "lost": [
+   "A/HOH102"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "ligand.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 4,
+  "returned_atoms": 7,
+  "lost": [
+   "A/LIG202"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "ligand.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 4,
+  "returned_atoms": 7,
+  "lost": [
+   "A/LIG202"
+  ],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "insertion_code.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 3,
+  "returned_atoms": 6,
+  "lost": [
+   "A/ALA2A"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "insertion_code.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 3,
+  "returned_atoms": 6,
+  "lost": [
+   "A/ALA2A"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "two_residue_types.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "two_residue_types.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": []
+ },
+ "two_models.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "two_models.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "nothing_blank_or_a.cif": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 3,
+  "returned_atoms": 6,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ },
+ "nothing_blank_or_a.pdb": {
+  "about": "hand-made",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 3,
+  "returned_atoms": 0,
+  "lost": [
+   "A/ALA1",
+   "A/ALA2",
+   "A/ALA3"
+  ],
+  "lost_polymer": 3,
+  "partial": []
+ },
+ "question_mark.cif": {
+  "about": "hand-made; ? in place of . for an absent label",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/ALA2"
+  ],
+  "lost_polymer": 1,
+  "partial": []
+ }
+}

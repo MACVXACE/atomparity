@@ -116,3 +116,7 @@ uv run python study/cases.py prody     # minimal files, one feature each
 `study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`. The JavaScript test then covers the whole random sample too.
 
 Structure data comes from the Protein Data Bank (CC0). MIT licence. To cite this work, see [CITATION.cff](https://github.com/MACVXACE/atomparity/blob/master/CITATION.cff).
+
+## AI assistance
+
+Claude (Anthropic) was used for code, tests and drafting documents in this repository. The protocol, the libraries and settings tested, and the decision to publish each result are the author's. Every number under Results is written from the study's result files by `study/page.py`, and a test fails if they disagree.

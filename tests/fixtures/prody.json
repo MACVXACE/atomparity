@@ -568,5 +568,53 @@
   "lost_polymer": 1,
   "partial": [],
   "fails_without_model": false
+ },
+ "ends_with_atom.cif": {
+  "about": "hand-made; no line after the atom table, as PyMOL and gemmi write it",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 5,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [
+   "A/ALA2"
+  ],
+  "fails_without_model": false
+ },
+ "ends_with_water.cif": {
+  "about": "hand-made; no line after the atom table, as PyMOL and gemmi write it",
+  "prody": "2.6.1",
+  "file_atoms": 4,
+  "file_residues": 2,
+  "returned_atoms": 3,
+  "lost": [
+   "A/HOH101"
+  ],
+  "lost_polymer": 0,
+  "partial": [],
+  "fails_without_model": false
+ },
+ "ends_with_b.cif": {
+  "about": "hand-made; no line after the atom table, as PyMOL and gemmi write it",
+  "prody": "2.6.1",
+  "file_atoms": 9,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [],
+  "fails_without_model": false
+ },
+ "two_models_end_with_atom.cif": {
+  "about": "hand-made; no line after the atom table, as PyMOL and gemmi write it",
+  "prody": "2.6.1",
+  "file_atoms": 6,
+  "file_residues": 2,
+  "returned_atoms": 6,
+  "lost": [],
+  "lost_polymer": 0,
+  "partial": [],
+  "fails_without_model": false
  }
 }

@@ -83,3 +83,13 @@ test("one-atom mmCIF, quoted names and models", () => {
   const pdb = "ATOM      1  N  BALA A   1       0.000   0.000   0.000  1.00 10.00           N";
   assert.equal(check(`MODEL        1\n${pdb}\nENDMDL\nMODEL        2\n${pdb}\nENDMDL`).atoms, 1);
 });
+
+test("notices mmCIF files that ProDy 2.6.1 cannot read to the end", () => {
+  const flag = (name) => check(readFileSync(new URL(`${name}.cif`, fixtures), "utf8")).endsWithAtom;
+  assert.deepEqual(["ends_with_atom", "two_models_end_with_atom", "ordered"].map(flag), [true, true, false]);
+  const open = readFileSync(new URL("ends_with_atom.cif", fixtures), "utf8");
+  for (const [end, expected] of [["", true], ["\n", false], ["#\n", false]]) {
+    assert.equal(check(open + end).endsWithAtom, expected);
+  }
+  assert.equal(check(open.trimEnd()).endsWithAtom, true);
+});

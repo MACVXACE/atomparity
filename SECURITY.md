@@ -4,7 +4,7 @@ Only the latest version gets fixes.
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/MACVXACE/atomparity/issues) that says you have found a security problem, without the details. You will get a private way to send them.
+[Report it privately on GitHub](https://github.com/MACVXACE/atomparity/security/advisories/new). Please don't open a public issue for it.
 
 ## What to expect from the tool
 

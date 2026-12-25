@@ -78,14 +78,14 @@ thead th{color:var(--soft);font-weight:500}
 <button type="submit">Check</button>
 </form>
 <label class="drop" id="drop"><strong>Or drop your own .cif or .pdb file here</strong><span>Click to choose one. It is read on your computer and never uploaded.</span><input type="file" id="file"></label>
-<p class="soft">This box does not run ProDy. It applies ProDy's rule in your browser, and gave the same result as ProDy 2.6.1 on all 1,929 files of the random sample. Every number further down comes from running the libraries themselves.</p>
+<p class="soft">This box does not run ProDy. It applies ProDy's rule in your browser, and gave the same result as ProDy 2.6.1 on all 1,929 files of the random sample. Those come from the Protein Data Bank. With files written by other programs, ProDy can fail in ways this box does not know, so check those with the command line tool below. Every number further down comes from running the libraries themselves.</p>
 
 <h2>Why it happens</h2>
 <p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped. ProDy users have reported this before, in issues <a href="https://github.com/prody/ProDy/issues/1427">#1427</a> and <a href="https://github.com/prody/ProDy/issues/1968">#1968</a>, and a maintainer pointed to <code>altloc="all"</code>.</p>
 <p>Fragment screens can run into this by design. Many are processed with PanDDA, and the empty pocket and the occupied pocket can be stored together under different letters. In the <a href="https://fraserlab.com/2022/08/08/Multi-state-models-from-PanDDA/">Fraser lab's guide</a>, A is the state without the ligand.</p>
 
 <h2 id="fix">How to read these files with ProDy</h2>
-<p>Adding <code>altloc="all"</code> to the ProDy call returns every position at once. If you need one position per residue, call this function instead. It keeps the one with the highest occupancy.</p>
+<p>Adding <code>altloc="all"</code> to the ProDy call returns every position at once. If you need one position per residue, call this function instead. It keeps the one with the highest occupancy. If the file ends right after its last atom, first add a last line with only <code>#</code>, or ProDy 2.6.1 stops with an error.</p>
 <div class="code"><button type="button" id="copy">Copy</button><pre id="snippet" tabindex="0">&quot;&quot;&quot;Read a structure with ProDy, keeping the most occupied conformer of every residue.&quot;&quot;&quot;
 
 from collections import defaultdict
@@ -180,7 +180,7 @@ for (const [reader, { present }] of Object.entries(data.readers)) {
 }
 
 function show(name, text, note) {
-  const { residues, lost, incomplete, models, failsWithoutModel } = check(text);
+  const { residues, lost, incomplete, models, failsWithoutModel, endsWithAtom } = check(text);
   const box = $("answer");
   box.replaceChildren();
   const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
@@ -191,7 +191,10 @@ function show(name, text, note) {
     ? `leaves out ${lost.length.toLocaleString("en")} of ${plural(residues.length, "residue")}`
     : incomplete.length ? `returns ${plural(incomplete.length, "residue")} with atoms missing`
       : `returns ${everything}`);
-  if (failsWithoutModel) {
+  if (endsWithAtom && models > 1) {
+    make("strong", `${name}: ProDy's default gets the models wrong`, box);
+    make("p", `With model=1 set, ${result}.`, box);
+  } else if (failsWithoutModel) {
     make("strong", `${name}: ProDy's default stops with an error`, box);
     make("p", `The file has ${models} models, and ProDy 2.6.1 cannot split them correctly. With model=1 set, ${result}.`, box);
   } else {
@@ -209,11 +212,15 @@ function show(name, text, note) {
     const all = [...r.names.keys()].filter(Boolean).sort();
     return all.length === 1 ? `position ${all[0]}` : `positions ${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
   };
-  list(important, (r) => `the file has ${positions(r)}, but no A`);
+  if (endsWithAtom) {
+    make("p", `This file ends right after its last atom, as files saved by PyMOL and gemmi do. ProDy 2.6.1 then ${models > 1 ? "mixes atoms of different models or stops with an error" : "skips that atom"}. Add a last line with only # to the file before you read it with ProDy. ProDy's development version has a fix.`, box);
+  }
+  const cutOff = (r) => r.names.has("A") || [...r.names.keys()].join("") === "";
+  list(important, (r) => cutOff(r) ? "it is the last atom in the file" : `the file has ${positions(r)}, but no A`);
   if (waters) make("p", `${important.length ? "Also left out:" : "All of it is water:"} ${plural(waters, "water molecule")}.`, box);
   if (incomplete.length) {
     if (lost.length) make("p", `Another ${plural(incomplete.length, "residue")} came back with atoms missing:`, box);
-    list(incomplete, (r) => `the missing atoms have ${positions(r)}, but no A`);
+    list(incomplete, (r) => cutOff(r) ? "the last atom in the file is missing" : `the missing atoms have ${positions(r)}, but no A`);
   }
   if (lost.length || incomplete.length || failsWithoutModel) {
     const p = make("p", undefined, box);

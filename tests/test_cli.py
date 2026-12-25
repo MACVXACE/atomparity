@@ -153,3 +153,18 @@ def test_code_in_the_current_folder_is_never_run(
         (tmp_path / name).write_text("raise RuntimeError('imported from the current folder')")
     monkeypatch.chdir(tmp_path)
     assert cli.check(path, ["gemmi"])["readers"]["gemmi"]["error"] is None
+
+
+@pytest.mark.parametrize("value", ["abc", "0", "-1", "nan", "inf"])
+def test_bad_timeout_gets_a_plain_message(value: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["--timeout", value, "x.cif"])
+    assert stop.value.code == 2
+    assert f"'{value}' is not a positive number" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["x.cif", "x.pdb"])
+def test_byte_order_mark_does_not_hide_an_atom(name: str, tmp_path: Path) -> None:
+    path = tmp_path / name
+    path.write_text(CIF if name.endswith("cif") else PDB, encoding="utf-8-sig")
+    assert cli.check(str(path), ["gemmi"])["atoms"] == 9

@@ -7,6 +7,7 @@ authors:
   - family-names: Bajpai
     given-names: Varun
 version: 0.2.0
+date-released: 2026-12-25
 license: MIT
 repository-code: https://github.com/MACVXACE/atomparity
 url: https://macvxace.github.io/atomparity/

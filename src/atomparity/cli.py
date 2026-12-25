@@ -15,7 +15,7 @@ from typing import Any
 from . import __version__
 from .compare import judge
 from .readers import READERS, run, version
-from .truth import Coord, FormatError, file_format, load, parse
+from .truth import Coord, FormatError, decode, file_format, load, parse
 
 _WORKER = "from atomparity.cli import _worker; _worker()"
 
@@ -50,7 +50,7 @@ def check(path: str, readers: list[str], timeout: float = 60.0) -> dict[str, Any
     """Compare each reader's default output with the atoms in one file."""
     kind = file_format(path)
     content = load(path)
-    rows = parse(content.decode("utf-8", errors="replace"), kind)
+    rows = parse(decode(content), kind)
     with tempfile.TemporaryDirectory() as folder:
         plain = path
         if not path.endswith(f".{kind}"):
@@ -121,9 +121,12 @@ def _render(report: dict[str, Any]) -> str:
 
 
 def _seconds(text: str) -> float:
-    value = float(text)
+    try:
+        value = float(text)
+    except ValueError:
+        value = 0.0
     if not (value > 0 and math.isfinite(value)):
-        raise ValueError
+        raise argparse.ArgumentTypeError(f"{text!r} is not a positive number")
     return value
 
 

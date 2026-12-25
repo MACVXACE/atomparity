@@ -60,9 +60,13 @@ def load(path: str | Path) -> bytes:
         raise FormatError("damaged or incomplete gzip file") from None
 
 
+def decode(content: bytes) -> str:
+    return content.decode("utf-8-sig", errors="replace")  # -sig drops a byte-order mark
+
+
 def read(path: str | Path) -> list[Row]:
     kind = file_format(path)
-    return parse(load(path).decode("utf-8", errors="replace"), kind)
+    return parse(decode(load(path)), kind)
 
 
 def parse(text: str, kind: str) -> list[Row]:

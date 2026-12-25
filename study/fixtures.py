@@ -135,6 +135,15 @@ def main() -> None:
     unknown = Path(build.cif(OUT / "question_mark.cif", atoms(1) + atoms(2, "Q")))
     unknown.write_text(unknown.read_text().replace(" Q ", " ? "))
     about[unknown.name] = "hand-made; ? in place of . for an absent label"
+    for name, sample in (
+        ("ends_with_atom", atoms(1) + atoms(2)),
+        ("ends_with_water", [*atoms(1), water(101)]),
+        ("ends_with_b", atoms(1) + atoms(2, "A") + atoms(2, "B")),
+        ("two_models_end_with_atom", MADE["two_models_ordered"]),
+    ):
+        path = Path(build.cif(OUT / f"{name}.cif", sample))
+        path.write_text(path.read_text().removesuffix("#\n"))
+        about[path.name] = "hand-made; no line after the atom table, as PyMOL and gemmi write it"
     entries = {name: {"about": note, **record(OUT / name)} for name, note in about.items()}
     (OUT / "prody.json").write_text(json.dumps(entries, indent=1) + "\n")
     for name, entry in entries.items():

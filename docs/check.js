@@ -104,12 +104,12 @@ function keptLabels(counts, cif) {
 const total = (counts, keeps) =>
   [...counts].reduce((n, [alt, count]) => n + (!keeps || keeps.has(alt) ? count : 0), 0);
 
+const namesIn = (residue, ...alts) => alts.flatMap((alt) => [...(residue.names.get(alt) ?? [])]);
+
 // A returned residue is incomplete if no single position has all its atoms among the kept ones.
-function isIncomplete(residue, keeps) {
-  const names = (...alts) => alts.flatMap((alt) => [...(residue.names.get(alt) ?? [])]);
-  const have = new Set(names(...keeps));
+function isIncomplete(residue, have) {
   const alts = [...residue.names.keys()].filter(Boolean);
-  return !(alts.length ? alts : [""]).some((alt) => names("", alt).every((n) => have.has(n)));
+  return !(alts.length ? alts : [""]).some((alt) => namesIn(residue, "", alt).every((n) => have.has(n)));
 }
 
 // Without model=..., ProDy cuts the atoms it kept into models of equal size, measured before any
@@ -133,6 +133,7 @@ export function check(text) {
   const residues = new Map();
   const models = new Map();
   let model;
+  let last; // the last atom of the first model
   for (const row of rows) {
     model ??= row.model;
     if (!models.has(row.model)) models.set(row.model, new Map());
@@ -150,18 +151,24 @@ export function check(text) {
     }
     if (!residue.names.has(row.alt)) residue.names.set(row.alt, new Set());
     residue.names.get(row.alt).add(row.name);
+    last = { residue, alt: row.alt, name: row.name };
   }
   if (!residues.size) throw new Error("No atoms found. Use a .cif, .mmcif, .pdb or .ent file.");
   const counts = models.get(model);
   const keeps = keptLabels(counts, cif);
   const list = [...residues.values()];
-  const isLost = (r) => ![...r.names.keys()].some((alt) => keeps.has(alt));
+  // ProDy 2.6.1 skips the last atom of an mmCIF file that has no line after its atom table.
+  const endsWithAtom = cif && /^(ATOM|HETATM)/.test(lines.at(-1) || lines.at(-2));
+  const skipped = endsWithAtom && models.size === 1 && keeps.has(last.alt) ? last : undefined;
+  const have = new Map(list.map((r) => [r, new Set(namesIn(r, ...keeps))]));
+  if (skipped) have.get(skipped.residue).delete(skipped.name);
   return {
     atoms: total(counts),
-    kept: total(counts, keeps),
+    kept: total(counts, keeps) - (skipped ? 1 : 0),
     residues: list,
-    lost: list.filter(isLost),
-    incomplete: list.filter((r) => !isLost(r) && isIncomplete(r, keeps)),
+    lost: list.filter((r) => !have.get(r).size),
+    incomplete: list.filter((r) => have.get(r).size && isIncomplete(r, have.get(r))),
+    endsWithAtom,
     models: models.size,
     failsWithoutModel: failsWithoutModel(models, cif),
   };

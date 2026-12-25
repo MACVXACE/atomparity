@@ -12,8 +12,10 @@
 - Every reader gets the file under a plain `.cif` or `.pdb` name, so none fails because of `.ent`, `.mmcif`, `.gz` or capital letters.
 - A reader that runs out of time gets a second try.
 - `--timeout` accepts only positive numbers.
+- The page warns about mmCIF files that end right after their last atom, which ProDy 2.6.1 does not read completely.
 
 ### Fixed
+- A byte-order mark at the start of a PDB file hid its first atom.
 - Damaged gzip files and infinite coordinates ended in a traceback. They now give one line and exit code 2.
 - Readers could import a module of the same name from the current folder instead of the installed library.
 - The web page's rule was wrong for mmCIF files in which no atom is unlabelled or labelled A.

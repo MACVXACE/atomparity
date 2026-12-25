@@ -106,6 +106,7 @@ def render() -> tuple[str, str]:
             ],
         ),
         "PRODY": prody["version"],
+        "EXAMPLE": escape((HERE.parent / "examples" / "prody_one_conformer.py").read_text()),
         "DATA": json.dumps(figure | {"demos": demos}).replace("<", "\\u003c"),
     }
     page = (HERE / "page.html").read_text()
@@ -114,6 +115,8 @@ def render() -> tuple[str, str]:
     assert "{{" not in page, "a placeholder was left unfilled"
     v = values
     lines = [
+        "Every number in this section comes from running the libraries themselves.",
+        "",
         f"{v['N']} random PDB entries, mmCIF files, default settings, 95% intervals in brackets:",
         "",
         "| Library | Lost a residue | Incomplete residue | Could not read |",
@@ -127,7 +130,8 @@ def render() -> tuple[str, str]:
         "",
         f"- Of ProDy's {v['LOST']} entries, {v['WATER']} lost only water and {v['NONWATER']} lost "
         "a ligand, an ion or part of a chain.",
-        f"- **PanDDA fragment screens.** All {v['PN']} entries were checked. Of "
+        f"- **PanDDA fragment screens.** A separate set: ProDy and Biotite read all {v['PN']} "
+        f"PanDDA group-deposition entries. Of "
         f"the "
         f"{v['ELIG']} that mark a ligand as the subject of investigation, ProDy's default returns "
         f"none of it in {v['GONE']} ({v['GONEP']}). This is concentrated: at "
@@ -137,6 +141,7 @@ def render() -> tuple[str, str]:
         f"sulfate ion across {v['LMN']} entries, and nothing else.",
     ]
     readme = (HERE.parent / "README.md").read_text()
+    assert f"all {v['MATCHED']} files of the random sample" in readme
     for name, block in (
         ("results", "\n".join(lines)),
         ("example", f"```console\n{(HERE / 'example.txt').read_text()}```"),

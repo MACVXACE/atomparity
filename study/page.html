@@ -21,6 +21,9 @@ figure{margin:28px 0}
 figcaption{margin-top:10px;max-width:66ch}
 code,pre{font:14px/1.5 ui-monospace,Menlo,monospace}
 pre{border:1px solid var(--rule);border-radius:6px;padding:14px;overflow-x:auto}
+.code{position:relative}
+.code button{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:14px}
+.code pre{padding-top:52px}
 .row{display:grid;grid-template-columns:96px 1fr 88px;gap:10px;align-items:center;font-size:15px;margin:5px 0}
 .row span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .strip{display:block;width:100%;height:22px}
@@ -38,7 +41,7 @@ button[aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px va
 .drop span{display:block;color:var(--soft);font-size:15px}
 .drop.over{border-style:solid;border-color:var(--link)}
 .drop input{position:absolute;opacity:0;width:1px;height:1px}
-.drop:focus-within,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.drop:focus-within,button:focus-visible,input:focus-visible,a:focus-visible,pre:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 #answer{min-height:8.5em;border:solid var(--rule);border-width:1px 0;padding:14px 0;overflow-wrap:anywhere}
 #answer strong{font-size:19px}
 #answer p{margin:6px 0 0}
@@ -75,11 +78,15 @@ thead th{color:var(--soft);font-weight:500}
 <button type="submit">Check</button>
 </form>
 <label class="drop" id="drop"><strong>Or drop your own .cif or .pdb file here</strong><span>Click to choose one. It is read on your computer and never uploaded.</span><input type="file" id="file"></label>
-<p class="soft">The rule behind this box gave the same list as ProDy itself on all {{MATCHED}} files in the random sample.</p>
+<p class="soft">This box does not run ProDy. It applies ProDy's rule in your browser, and gave the same result as ProDy {{PRODY}} on all {{MATCHED}} files of the random sample. Every number further down comes from running the libraries themselves.</p>
 
 <h2>Why it happens</h2>
-<p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped.</p>
+<p>When part of a molecule is seen in several positions, the file labels each one A, B, C and so on. ProDy's documented default is to read only the ones labelled A. That is a reasonable way to pick one position, until a residue has no A. Then every atom of it is skipped. ProDy users have reported this before, in issues <a href="https://github.com/prody/ProDy/issues/1427">#1427</a> and <a href="https://github.com/prody/ProDy/issues/1968">#1968</a>, and a maintainer pointed to <code>altloc="all"</code>.</p>
 <p>Fragment screens can run into this by design. Many are processed with PanDDA, and the empty pocket and the occupied pocket can be stored together under different letters. In the <a href="https://fraserlab.com/2022/08/08/Multi-state-models-from-PanDDA/">Fraser lab's guide</a>, A is the state without the ligand.</p>
+
+<h2 id="fix">How to read these files with ProDy</h2>
+<p>Adding <code>altloc="all"</code> to the ProDy call returns every position at once. If you need one position per residue, call this function instead. It keeps the one with the highest occupancy.</p>
+<div class="code"><button type="button" id="copy">Copy</button><pre id="snippet" tabindex="0">{{EXAMPLE}}</pre></div>
 
 <h2>In some screens, every compound disappears</h2>
 <p>This check covered all {{PN}} PanDDA group-deposition entries in the archive. Of the {{ELIG}} that mark a ligand as the subject of investigation, ProDy's default returns none of that ligand in <strong>{{GONE}} ({{GONEP}})</strong>. Biotite, which also keeps one position, lost {{BGONE}}.</p>
@@ -97,9 +104,9 @@ thead th{color:var(--soft);font-weight:500}
 <p>LigandMPNN, a protein design tool, reads its input through this same ProDy default. Its own parser was run on the {{LMN}} entries in its published test lists that have a PDB-format file. One lost a sulfate ion, and none lost anything else. So that benchmark is fine. The risk is in feeding this kind of tool new fragment-screen structures.</p>
 
 <h2>Check your own files</h2>
-<pre>pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
+<pre tabindex="0">pip install "atomparity[readers] @ git+https://github.com/MACVXACE/atomparity"
 atomparity your_structure.cif</pre>
-<p>It runs all six libraries. The exit code says whether one lost atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol, the results, and a tested way to read these files with ProDy.</p>
+<p>It runs all six libraries. The exit code says whether one lost atoms, so it can guard a data pipeline. The <a href="https://github.com/MACVXACE/atomparity">repository</a> has the study protocol and all results.</p>
 </main>
 <div id="tip" role="status"></div>
 <script type="application/json" id="data">{{DATA}}</script>
@@ -150,26 +157,44 @@ for (const [reader, { present }] of Object.entries(data.readers)) {
 }
 
 function show(name, text, note) {
-  const { residues, lost, models, failsWithoutModel } = check(text);
+  const { residues, lost, incomplete, models, failsWithoutModel } = check(text);
   const box = $("answer");
   box.replaceChildren();
+  const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
   const important = lost.filter((r) => r.kind !== "water");
   const waters = lost.length - important.length;
-  const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
-  make("strong", lost.length
-    ? `${name}: ProDy's default leaves out ${lost.length.toLocaleString("en")} of ${plural(residues.length, "residue")}`
-    : `${name}: ProDy's default returns ${residues.length === 1 ? "the only residue" : `all ${plural(residues.length, "residue")}`}`, box);
-  if (important.length) {
-    const list = make("ul", undefined, box);
-    for (const r of important.slice(0, 8)) {
-      const kind = r.kind === "polymer" ? "part of the chain" : "ligand or ion";
-      make("li", `${r.label}, ${kind}, labelled ${[...r.alts].map((alt) => alt || "blank").join(", ")}`, list);
-    }
-    if (important.length > 8) make("li", `and ${important.length - 8} more`, list);
-  }
-  if (waters) make("p", `${important.length ? "Also" : "Only"} ${plural(waters, "water molecule")}.`, box);
+  const everything = { 1: "the only residue", 2: "both residues" }[residues.length] ?? `all ${plural(residues.length, "residue")}`;
+  const result = "ProDy's default " + (lost.length
+    ? `leaves out ${lost.length.toLocaleString("en")} of ${plural(residues.length, "residue")}`
+    : incomplete.length ? `returns ${plural(incomplete.length, "residue")} with atoms missing`
+      : `returns ${everything}`);
   if (failsWithoutModel) {
-    make("p", `The file has ${models} models. ProDy {{PRODY}} reads it only with model=1 set. A plain parseMMCIF call stops with an error.`, box);
+    make("strong", `${name}: ProDy's default stops with an error`, box);
+    make("p", `The file has ${models} models, and ProDy {{PRODY}} cannot split them correctly. With model=1 set, ${result}.`, box);
+  } else {
+    make("strong", `${name}: ${result}`, box);
+  }
+  const list = (rows, describe) => {
+    if (!rows.length) return;
+    const ul = make("ul", undefined, box);
+    for (const r of rows.slice(0, 8)) {
+      make("li", `${r.comp} ${r.number}${r.chain && `, chain ${r.chain}`} (${r.kind === "polymer" ? "part of the chain" : r.kind === "water" ? "water" : "ligand or ion"}): ${describe(r)}`, ul);
+    }
+    if (rows.length > 8) make("li", `and ${(rows.length - 8).toLocaleString("en")} more`, ul);
+  };
+  const positions = (r) => {
+    const all = [...r.names.keys()].filter(Boolean).sort();
+    return all.length === 1 ? `position ${all[0]}` : `positions ${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
+  };
+  list(important, (r) => `the file has ${positions(r)}, but no A`);
+  if (waters) make("p", `${important.length ? "Also left out:" : "All of it is water:"} ${plural(waters, "water molecule")}.`, box);
+  if (incomplete.length) {
+    if (lost.length) make("p", `Another ${plural(incomplete.length, "residue")} came back with atoms missing:`, box);
+    list(incomplete, (r) => `the missing atoms have ${positions(r)}, but no A`);
+  }
+  if (lost.length || incomplete.length || failsWithoutModel) {
+    const p = make("p", undefined, box);
+    make("a", "How to read all of it with ProDy", p).href = "#fix";
   }
   if (note) make("p", note, box).className = "soft";
 }
@@ -221,6 +246,15 @@ $("form").addEventListener("submit", (e) => {
   lookUp($("id").value);
 });
 $("file").addEventListener("change", (e) => { if (e.target.files.length) open([...e.target.files]); e.target.value = ""; });
+$("copy").addEventListener("click", async () => {
+  let done = "Copied";
+  try { await navigator.clipboard.writeText($("snippet").textContent); } catch {
+    getSelection().selectAllChildren($("snippet"));
+    done = "Press Ctrl or Cmd + C";
+  }
+  $("copy").textContent = done;
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 2000);
+});
 // Accept a drop anywhere, so that a near miss does not make the browser leave the page.
 addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("over"); });
 addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });

@@ -61,6 +61,8 @@ In the JSON, each file has `atoms`, `residues` and `readers`. Each reader has `o
 ## Results
 
 <!-- results:start -->
+Every number in this section comes from running the libraries themselves.
+
 1,000 random PDB entries, mmCIF files, default settings, 95% intervals in brackets:
 
 | Library | Lost a residue | Incomplete residue | Could not read |
@@ -73,7 +75,7 @@ In the JSON, each file has `atoms`, `residues` and `readers`. Each reader has `o
 | ProDy 2.6.1 | 35 [2.5% to 4.8%] | 6 [0.3% to 1.3%] | 0 |
 
 - Of ProDy's 35 entries, 18 lost only water and 17 lost a ligand, an ion or part of a chain.
-- **PanDDA fragment screens.** All 5,599 entries were checked. Of the 2,899 that mark a ligand as the subject of investigation, ProDy's default returns none of it in 925 (31.9%). This is concentrated: at least 705 are screens of one protein, the SARS-CoV-2 NSP3 macrodomain. In all, 22 of 79 deposition groups are affected. Biotite lost none.
+- **PanDDA fragment screens.** A separate set: ProDy and Biotite read all 5,599 PanDDA group-deposition entries. Of the 2,899 that mark a ligand as the subject of investigation, ProDy's default returns none of it in 925 (31.9%). This is concentrated: at least 705 are screens of one protein, the SARS-CoV-2 NSP3 macrodomain. In all, 22 of 79 deposition groups are affected. Biotite lost none.
 - **LigandMPNN's test lists.** Its own parser, which uses ProDy's default, lost one sulfate ion across 468 entries, and nothing else.
 <!-- results:end -->
 
@@ -83,7 +85,11 @@ In the JSON, each file has `atoms`, `residues` and `readers`. Each reader has `o
 
 [`prody_one_conformer.py`](https://github.com/MACVXACE/atomparity/blob/master/examples/prody_one_conformer.py) keeps the most occupied conformer of each residue. It passes atomparity on every sampled file where ProDy's default lost or truncated a residue, in both formats.
 
-ProDy's default is documented: `altloc="A"` reads conformer A only. The loss happens when a residue has no conformer A.
+ProDy's default is documented: `altloc="A"` reads conformer A only. The loss happens when a residue has no conformer A. ProDy users reported it in [#1427](https://github.com/prody/ProDy/issues/1427) and [#1968](https://github.com/prody/ProDy/issues/1968), and a maintainer pointed to `altloc="all"`. What this study adds is how often it happens.
+
+## The web page
+
+The page does not run ProDy. It applies ProDy's rule in JavaScript, which gave the same result as ProDy on all 1,929 files of the random sample (1,000 mmCIF and 929 PDB). None of the results above come from the page.
 
 ## Limits
 
@@ -105,4 +111,4 @@ uv run python study/cases.py prody     # minimal files, one feature each
 
 `study/sample.txt` and `study/pandda.txt` list the entries. Save each one from `files.rcsb.org/download/` as `study/cache/ID.cif.gz` and `ID.pdb.gz` (PanDDA entries in `study/cache/pandda/`), then run `study/run.py`, `study/pandda.py`, `study/summarise.py` and `study/page.py`. The JavaScript test then covers the whole random sample too.
 
-Structure data comes from the Protein Data Bank (CC0). MIT licence.
+Structure data comes from the Protein Data Bank (CC0). MIT licence. To cite this work, see [CITATION.cff](https://github.com/MACVXACE/atomparity/blob/master/CITATION.cff).

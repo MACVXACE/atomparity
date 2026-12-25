@@ -17,6 +17,7 @@ function compare(name, text, expected) {
   assert.equal(got.residues.length, expected.file_residues, `${name}: residues in the file`);
   assert.equal(got.kept, expected.returned_atoms, `${name}: atoms ProDy returns`);
   assert.deepEqual(got.lost.map((l) => l.label), expected.lost, `${name}: residues lost`);
+  assert.deepEqual(got.incomplete.map((r) => r.label), expected.partial, `${name}: incomplete`);
   if ("fails_without_model" in expected) {
     assert.equal(got.failsWithoutModel, expected.fails_without_model, `${name}: default call`);
   }

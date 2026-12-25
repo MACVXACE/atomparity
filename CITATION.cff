@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: If you use this software or its results, please cite it as below.
+type: software
+title: atomparity
+abstract: Check whether structure-file readers return the atoms that are in your PDB or mmCIF file
+authors:
+  - family-names: Bajpai
+    given-names: Varun
+version: 0.2.0
+license: MIT
+repository-code: https://github.com/MACVXACE/atomparity
+url: https://macvxace.github.io/atomparity/
+keywords:
+  - pdb
+  - mmcif
+  - structural-biology
+  - bioinformatics
+  - altloc
+  - data-validation

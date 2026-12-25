@@ -53,6 +53,7 @@ function* cifRows(lines) {
     icode: pick(row, "pdbx_pdb_ins_code"),
     alt: raw(row, "label_alt_id").replace(/^\.$/, ""), // ProDy reads "?" as a label
     comp: pick(row, "label_comp_id", "auth_comp_id"),
+    name: pick(row, "label_atom_id", "auth_atom_id"),
     polymer: pick(row, "label_seq_id") !== "",
   });
   if (single.length) {
@@ -88,7 +89,8 @@ function* pdbRows(lines) {
     const chain = l[21].trim();
     yield {
       model: "", unit: chain, chain, number: l.slice(22, 26).trim(), icode: l[26].trim(),
-      alt: l[16].trim(), comp: l.slice(17, 20).trim(), polymer: l.startsWith("ATOM"),
+      alt: l[16].trim(), comp: l.slice(17, 20).trim(), name: l.slice(12, 16).trim(),
+      polymer: l.startsWith("ATOM"),
     };
   }
 }
@@ -101,6 +103,14 @@ function keptLabels(counts, cif) {
 
 const total = (counts, keeps) =>
   [...counts].reduce((n, [alt, count]) => n + (!keeps || keeps.has(alt) ? count : 0), 0);
+
+// A returned residue is incomplete if no single position has all its atoms among the kept ones.
+function isIncomplete(residue, keeps) {
+  const names = (...alts) => alts.flatMap((alt) => [...(residue.names.get(alt) ?? [])]);
+  const have = new Set(names(...keeps));
+  const alts = [...residue.names.keys()].filter(Boolean);
+  return !(alts.length ? alts : [""]).some((alt) => names("", alt).every((n) => have.has(n)));
+}
 
 // Without model=..., ProDy cuts the atoms it kept into models of equal size, measured before any
 // were dropped. If the pieces come out uneven, it raises an error.
@@ -133,24 +143,25 @@ export function check(text) {
     let residue = residues.get(key);
     if (!residue) {
       const kind = row.polymer ? "polymer" : WATER.has(row.comp) ? "water" : "ligand";
-      const label = `${row.chain}/${row.comp}${row.number}${row.icode}`;
-      residue = { label, comp: row.comp, kind, alts: new Set() };
+      const number = row.number + row.icode;
+      const label = `${row.chain}/${row.comp}${number}`;
+      residue = { label, chain: row.chain, comp: row.comp, number, kind, names: new Map() };
       residues.set(key, residue);
     }
-    residue.alts.add(row.alt);
+    if (!residue.names.has(row.alt)) residue.names.set(row.alt, new Set());
+    residue.names.get(row.alt).add(row.name);
   }
   if (!residues.size) throw new Error("No atoms found. Use a .cif, .mmcif, .pdb or .ent file.");
   const counts = models.get(model);
   const keeps = keptLabels(counts, cif);
   const list = [...residues.values()];
-  const lost = list
-    .filter((r) => ![...r.alts].some((alt) => keeps.has(alt)))
-    .map((r) => ({ ...r, alts: [...r.alts].sort().join("") }));
+  const isLost = (r) => ![...r.names.keys()].some((alt) => keeps.has(alt));
   return {
     atoms: total(counts),
     kept: total(counts, keeps),
     residues: list,
-    lost,
+    lost: list.filter(isLost),
+    incomplete: list.filter((r) => !isLost(r) && isIncomplete(r, keeps)),
     models: models.size,
     failsWithoutModel: failsWithoutModel(models, cif),
   };
